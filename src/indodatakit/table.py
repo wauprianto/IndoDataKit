@@ -1,6 +1,7 @@
 """Shared schema engine for iterables, CSV streams and pandas."""
 
 import csv
+import re
 from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import asdict, dataclass, field
 from decimal import Decimal
@@ -102,16 +103,39 @@ def _records(reader: csv.DictReader) -> Iterator[dict[str, str]]:
         yield row
 
 
-def _csv_value(value: Any) -> Any:
-    return format(value, "f") if isinstance(value, Decimal) else value
+_FORMULA_LIKE = re.compile(r"^[\s\ufeff\u200b]*[=+@\-\uFF1D\uFF0B\uFF0D\uFF20]")
+_LEADING_CONTROL = re.compile(r"^[ \ufeff\u200b]*[\t\r\n]")
+
+
+def _spreadsheet_text(value: str) -> str:
+    # Opt-in output adaptation: preserve content as text; CSV quoting alone
+    # does not prevent spreadsheet applications from interpreting formulas.
+    if _FORMULA_LIKE.match(value) or _LEADING_CONTROL.match(value):
+        return "'" + value
+    return value
+
+
+def _csv_value(value: Any, spreadsheet_safe: bool) -> Any:
+    # Do not prefix parsed numeric values, including negative Decimal values.
+    if isinstance(value, Decimal):
+        return format(value, "f")
+    if spreadsheet_safe and isinstance(value, str):
+        return _spreadsheet_text(value)
+    return value
 
 
 def clean_csv(source: str | Path, destination: str | Path | None, schema: Mapping[str, str], *,
-              errors: str = "raise", delimiter: str = ",", overwrite: bool = False) -> Report:
+              errors: str = "raise", delimiter: str = ",", overwrite: bool = False,
+              spreadsheet_safe: bool = False) -> Report:
     """Stream a UTF-8 CSV, or audit only if destination is None.
 
     Process the complete file before placing output at the destination.
+    spreadsheet_safe prefixes formula-like text in all columns and headers
+    with an apostrophe. This changes exported text; the default is unchanged.
+    Import untrusted data as text and follow the spreadsheet's security guidance.
     """
+    if type(spreadsheet_safe) is not bool:
+        raise ValueError("spreadsheet_safe must be a boolean")
     src = Path(source)
     dest = Path(destination) if destination is not None else None
     if delimiter not in (",", ";", "\t", "|"):
@@ -134,14 +158,17 @@ def clean_csv(source: str | Path, destination: str | Path | None, schema: Mappin
                     cleaner.apply(record)
                 return cleaner.report
 
+            export_headers = [_spreadsheet_text(h) for h in headers] if spreadsheet_safe else headers
+            if len(set(export_headers)) != len(export_headers):
+                raise ValueError("Spreadsheet-safe header names collide")
             with NamedTemporaryFile(mode="w", encoding="utf-8", dir=dest.parent, newline="",
                                     delete=False, prefix=".indodatakit-") as out:
                 temp = Path(out.name)
-                writer = csv.DictWriter(out, fieldnames=headers, delimiter=delimiter, lineterminator="\r\n")
-                writer.writeheader()
+                writer = csv.writer(out, delimiter=delimiter, lineterminator="\r\n")
+                writer.writerow(export_headers)
                 for record in _records(reader):
                     cleaned = cleaner.apply(record)
-                    writer.writerow({k: _csv_value(v) for k, v in cleaned.items()})
+                    writer.writerow([_csv_value(cleaned[key], spreadsheet_safe) for key in headers])
         if overwrite:
             temp.replace(dest)
         else:

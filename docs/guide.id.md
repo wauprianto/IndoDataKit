@@ -78,6 +78,8 @@ Setiap baris memetakan nama kolom ke nilai. Hanya kolom dalam skema yang diubah.
 
 Masukan CSV memakai UTF-8 dengan atau tanpa BOM. Untuk berkas berpemisah titik koma gunakan `delimiter=";"`. Koma, tab, dan garis tegak juga didukung. Keluaran memakai titik desimal tanpa pemisah ribuan. Saat membacanya kembali, gunakan `Decimal` secara langsung. Program menyiapkan berkas di folder tujuan yang sudah ada. Secara bawaan program memakai hard link untuk mencegah penimpaan. Jika sistem berkas tidak mendukungnya, pilih tempat lain atau izinkan penggantian melalui `overwrite=True`. Berkas masukan tidak boleh dijadikan tujuan.
 
+Untuk aplikasi spreadsheet, aktifkan secara eksplisit `clean_csv(..., spreadsheet_safe=True)` atau flag CLI `--spreadsheet-safe`. **Teks** menyerupai rumus, termasuk header dan kolom teks di luar skema, diberi apostrof di awal; angka yang sudah diproses, termasuk nominal negatif, tetap numerik. Keluaran bawaan tidak mengubah teks ini. Opsi ini mengubah teks ekspor dan dapat memberi apostrof pada nomor telepon berawalan +. Ini mitigasi, bukan jaminan pada semua aplikasi spreadsheet; impor CSV tidak tepercaya sebagai teks, dan jangan gunakan hasil spreadsheet-safe sebagai berkas pertukaran data yang belum diubah.
+
 ### pandas
 
 ```python
@@ -129,7 +131,7 @@ assert geo.in_indonesia_bbox(-6.2, 106.8)
 assert 100 < geo.haversine_km(-6.2, 106.8, -6.91, 107.61) < 130
 ```
 
-`holidays.calendar(year)` memuat libur nasional 2026 dan 2027. Aktifkan `include_leave=True` untuk memasukkan cuti bersama. `is_business_day` memakai hari Senin hingga Jumat. `business_days` menghitung tanggal awal dan mengecualikan tanggal akhir. Tahun di luar cakupan memunculkan kesalahan. Filter koordinat berbentuk persegi panjang mencakup laut dan negara tetangga. Jarak dihitung sepanjang lintasan lingkaran besar pada model bumi bulat.
+`holidays.calendar(year)` memuat libur nasional 2026 dan 2027. Aktifkan `include_leave=True` untuk memasukkan cuti bersama. `is_business_day` memakai hari Senin hingga Jumat. `business_days` menghitung tanggal awal dan mengecualikan tanggal akhir. Seluruh hari dalam interval, termasuk tanggal awal untuk interval kosong, harus berada dalam tahun cakupan. Tanggal akhir eksklusif 2028-01-01 diizinkan bila seluruh interval berada pada 2027. Filter koordinat berbentuk persegi panjang mencakup laut dan negara tetangga. Jarak dihitung sepanjang lintasan lingkaran besar pada model bumi bulat.
 
 Pengurai alamat mengenali singkatan umum dan kemungkinan kode pos lima angka di akhir. Aturan telepon menerima format umum seluler dan telepon tetap berawalan 0, 62, atau +62. Status aktif maupun alokasi operator tidak diperiksa. `validation.is_valid_nik` hanya memeriksa panjang, blok wilayah bukan nol, pola tanggal, dan nomor urut. Email dan kode pos diperiksa secara sintaksis. Baca [catatan privasi](../SECURITY.md) sebelum mengekspor.
 
@@ -143,12 +145,12 @@ from indodatakit.bps import BPSClient, observations
 client = BPSClient(lang="ind", timeout=20)
 domains = client.domains("prov")
 variables = client.variables(domain="0000", page=1)
-periods = client.periods(145, domain="0000")
+periods = client.periods(145, domain="0000", page=1)
 raw = client.data(variable=145, period=100, domain="0000")
 table = observations(raw)
 ```
 
-Contoh memakai ID dalam dokumentasi BPS. Ketersediaan dapat berubah. Gunakan ID periode dari katalog. `iter_variables(max_pages=100)` menelusuri katalog dan memunculkan kesalahan jika melewati batas. `observations` mendukung tabel dinamis JSON dengan lima dimensi ID. Fungsi ini mempertahankan ID dan label, mengeluarkan kunci yang ada, dan menolak pemisahan ambigu. Masalah jaringan atau struktur respons memunculkan `BPSError`. Metode akses langsung menghasilkan kamus. Ukuran respons dibatasi 32 MiB dan pengalihan URL dinonaktifkan. Simpan domain, ID, tanggal akses, metadata, dan atribusi sumber dalam analisis.
+Contoh memakai ID dalam dokumentasi BPS. Ketersediaan dapat berubah. Gunakan ID periode dari katalog. `iter_variables(max_pages=100)` memeriksa urutan halaman, konsistensi metadata, keunikan ID variabel, dan jumlah total bila tersedia; kegagalan halaman, duplikasi, ketidaksesuaian, atau batas halaman memunculkan kesalahan. Selesaikan seluruh iterasi tanpa error sebelum menganggap katalog lengkap. `periods(..., page=2)` dan `indodatakit bps periods --variable 145 --page 2` memilih halaman periode yang diminta. `observations` mendukung tabel dinamis JSON dengan lima dimensi ID. Fungsi ini mempertahankan ID dan label, mengeluarkan kunci yang ada, dan menolak pemisahan ambigu. Masalah jaringan atau struktur respons memunculkan `BPSError`. Metode akses langsung menghasilkan kamus. Ukuran respons dibatasi 32 MiB dan pengalihan URL dinonaktifkan. Simpan domain, ID, tanggal akses, metadata, dan atribusi sumber dalam analisis.
 
 ## 6. Terminal
 

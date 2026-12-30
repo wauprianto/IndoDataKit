@@ -120,6 +120,19 @@ class CalendarTests(unittest.TestCase):
             holidays.business_days("2026-12-22", "2026-12-21")
 
 
+    def test_calendar_empty_and_exclusive_boundary(self):
+        self.assertEqual(holidays.business_days("2026-01-01", "2026-01-01"), 0)
+        self.assertEqual(holidays.business_days("2027-12-31", "2028-01-01"), 1)
+        for left, right in (
+            ("2025-01-01", "2025-01-01"),
+            ("2028-01-01", "2028-01-01"),
+            ("2027-12-31", "2028-01-02"),
+            ("2025-12-31", "2026-01-01"),
+        ):
+            with self.subTest(left=left, right=right), self.assertRaises(ValueError):
+                holidays.business_days(left, right)
+
+
 class GeoTests(unittest.TestCase):
     def test_distances(self):
         self.assertEqual(geo.haversine_km(0, 0, 0, 0), 0)

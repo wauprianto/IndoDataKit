@@ -86,23 +86,73 @@ class BPSClient:
         return self._get(f"list/model/var/domain/{_domain(domain)}", page=page)
 
     def iter_variables(self, domain: str = "0000", *, max_pages: int = 100) -> Iterator[dict]:
-        """Paginate without silently duplicating pages or truncating the catalog."""
+        """Read pages in order and fail explicitly on an incomplete catalog.
+
+        Pages already yielded are not rolled back if a later page fails;
+        consume the iterator completely before treating the catalog as complete.
+        """
         if type(max_pages) is not int or max_pages < 1:
             raise ValueError("max_pages must be a positive integer")
+        _domain(domain)
+        expected_pages: int | None = None
+        expected_total: int | None = None
+        seen: set[int] = set()
+
+        def nonnegative(value: Any) -> int:
+            if type(value) is int and value >= 0:
+                return value
+            if isinstance(value, str) and re.fullmatch(r"[0-9]{1,16}", value):
+                return int(value)
+            raise ValueError("Invalid pagination integer")
+
         for page in range(1, max_pages + 1):
             body = self.variables(domain, page=page)
-            if body.get("data-availability") == "list-not-available" or body.get("data") == []:
-                return
+            data = body.get("data")
+            absent = body.get("data-availability") == "list-not-available"
+            if absent or data == []:
+                if page == 1 and (data == [] or (absent and data is None)):
+                    return
+                raise BPSError("BPS catalog ended before the declared final page")
             try:
-                info, items = body["data"]
-                pages = int(info["pages"])
-                current = int(info.get("page", page))
-                if current != page or pages < page or not isinstance(items, list):
+                info, items = data
+                if not isinstance(info, dict) or not isinstance(items, list):
                     raise ValueError
-                if not all(isinstance(v, dict) for v in items):
+                pages = nonnegative(info["pages"])
+                current = nonnegative(info["page"])
+                if current != page or pages < page:
                     raise ValueError
-            except (TypeError, ValueError, AttributeError, KeyError):
-                raise BPSError("Unexpected BPS pagination metadata") from None
+                if expected_pages is not None and pages != expected_pages:
+                    raise ValueError
+                expected_pages = pages
+                if "total" in info:
+                    total = nonnegative(info["total"])
+                    if expected_total is not None and expected_total != total:
+                        raise ValueError
+                    expected_total = total
+                if "count" in info and nonnegative(info["count"]) != len(items):
+                    raise ValueError
+                if not items:
+                    if page == 1 and pages == 1 and expected_total in (None, 0):
+                        return
+                    raise ValueError
+                page_ids: set[int] = set()
+                for item in items:
+                    if not isinstance(item, dict):
+                        raise ValueError
+                    identifier = nonnegative(item["var_id"])
+                    if identifier in seen or identifier in page_ids:
+                        raise BPSError("Duplicate BPS variable identifier in catalog")
+                    page_ids.add(identifier)
+                size = len(seen) + len(page_ids)
+                if expected_total is not None and (
+                    size > expected_total or (page == pages and size != expected_total)
+                ):
+                    raise ValueError
+            except (TypeError, ValueError, AttributeError, KeyError, OverflowError):
+                raise BPSError("Unexpected or inconsistent BPS pagination metadata") from None
+            if pages > max_pages:
+                raise BPSError("BPS page limit exceeded. Raise max_pages to read the full catalog.")
+            seen.update(page_ids)
             yield from items
             if page == pages:
                 return
@@ -112,8 +162,12 @@ class BPSClient:
         """Use BPS period IDs, not calendar years. Return the response with metadata."""
         return self._get(f"list/model/data/domain/{_domain(domain)}/var/{_digits(variable)}/th/{_digits(period)}")
 
-    def periods(self, variable: int | str, *, domain: str = "0000") -> dict[str, Any]:
-        return self._get(f"list/model/th/domain/{_domain(domain)}", var=_digits(variable))
+    def periods(self, variable: int | str, *, domain: str = "0000",
+                page: int = 1) -> dict[str, Any]:
+        """List one page of available BPS period IDs for a variable."""
+        if type(page) is not int or page < 1:
+            raise ValueError("Page must be a positive integer")
+        return self._get(f"list/model/th/domain/{_domain(domain)}", var=_digits(variable), page=page)
 
 
 def observations(payload: dict[str, Any]) -> list[dict[str, Any]]:

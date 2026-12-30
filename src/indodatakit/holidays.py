@@ -52,5 +52,9 @@ def business_days(start: str | date, end: str | date, *, include_leave: bool = F
     left, right = parse_date(start), parse_date(end)
     if right < left:
         raise ValueError("end precedes start")
+    # Validate covered days before iterating, including an empty interval.
+    calendar(left.year)
+    if right > left:
+        calendar((right - timedelta(days=1)).year)
     return sum(is_business_day(left + timedelta(days=i), include_leave=include_leave)
                for i in range((right - left).days))
