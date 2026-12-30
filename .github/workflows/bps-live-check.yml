@@ -59,13 +59,23 @@ jobs:
               stage = "variables (first page, metadata and unique IDs)"
               # Only the first page is fetched; do not harvest the catalog.
               first = next(client.iter_variables("0000", max_pages=1000))
-              if "var_id" not in first:
+              variable = str(first.get("var_id", ""))
+              if not re.fullmatch(r"[0-9]{1,16}", variable):
                   raise ValueError("Missing variable ID")
               print("PASS variables: first page and pagination metadata validated", flush=True)
 
               stage = "periods"
-              # Variable 145 is the documented BPS example.
-              _, periods = rows(client.periods(145, domain="0000", page=1))
+              # Select an existing variable from the live catalog instead of
+              # assuming the documentation example is still available.
+              print("Using a live catalog variable ID", flush=True)
+              period_body = client.periods(variable, domain="0000", page=1)
+              data = period_body.get("data")
+              if not isinstance(data, list):
+                  raise ValueError("Period response data is not a list")
+              if not data:
+                  raise ValueError("Period catalog is empty")
+              _, periods = rows(period_body)
+              print(f"Period records: {len(periods)}; th_id present in {sum(1 for item in periods if 'th_id' in item)} records", flush=True)
               period_ids = [
                   str(item["th_id"]) for item in periods
                   if "th_id" in item and re.fullmatch(r"[0-9]{1,16}", str(item["th_id"]))
@@ -76,16 +86,34 @@ jobs:
               print(f"PASS periods: {len(period_ids)} IDs on first page", flush=True)
 
               stage = "dynamic table / observation decoding"
-              payload = client.data(145, period, domain="0000")
+              payload = client.data(variable, period, domain="0000")
               decoded = observations(payload)
               if not decoded or len(decoded) != len(payload["datacontent"]):
                   raise ValueError("No decoded observations or count mismatch")
               print(f"PASS dynamic table: {len(decoded)} decoded observations", flush=True)
               print("BPS LIVE SMOKE: PASS (four read-only requests; no response bodies saved)", flush=True)
-          except (BPSError, ValueError, KeyError, StopIteration, TypeError, OSError):
+          except BPSError as exc:
+              # Only emit pre-approved fixed diagnostics and numeric HTTP status.
+              reason = str(exc)
+              allowed = {
+                  "BPS rejected the request or returned an unexpected response",
+                  "Could not retrieve or decode the BPS response",
+                  "Unexpected or inconsistent BPS pagination metadata",
+                  "Unknown or ambiguous BPS observation key",
+                  "Expected a dynamic table with a datacontent object",
+                  "BPS catalog ended before the declared final page",
+              }
+              safe = reason if reason in allowed or re.fullmatch(r"BPS HTTP [0-9]{3}", reason) else "API error (details suppressed)"
+              raise SystemExit(f"BPS LIVE SMOKE: FAIL at {stage}: {safe}.") from None
+          except (ValueError, KeyError, StopIteration, TypeError, OSError) as exc:
               # A credential is part of the HTTPS URL; never print an error
               # object, traceback, response body, request URL, or API token.
-              raise SystemExit(f"BPS LIVE SMOKE: FAIL at {stage}; no sensitive details logged.") from None
+              safe = str(exc) if type(exc) is ValueError and str(exc) in {
+                  "Unexpected list shape", "Empty or unexpected list shape", "Unexpected list records",
+                  "Missing variable ID", "Period response data is not a list", "Period catalog is empty",
+                  "No valid period ID", "No decoded observations or count mismatch",
+              } else "Response validation failed (details suppressed)"
+              raise SystemExit(f"BPS LIVE SMOKE: FAIL at {stage}: {safe}.") from None
           except Exception:
               raise SystemExit(f"BPS LIVE SMOKE: FAIL at {stage}; unexpected error was suppressed.") from None
           PY
