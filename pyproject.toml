@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "indodatakit"
-version = "0.1.0"
+version = "0.2.0b1"
 description = "Parse, validate and join Indonesian data in Python, pandas and CSV files"
 readme = "README.md"
 authors = [{name = "wauprianto and IndoDataKit contributors"}]
@@ -13,7 +13,7 @@ license = "MIT"
 license-files = ["LICENSE", "licenses/*.txt", "DATA_SOURCES.md"]
 keywords = ["indonesia", "rupiah", "bps", "kemendagri", "data-cleaning", "csv"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Natural Language :: Indonesian",
     "Natural Language :: English",
     "Operating System :: OS Independent",

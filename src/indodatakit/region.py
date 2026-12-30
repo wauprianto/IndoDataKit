@@ -184,6 +184,15 @@ def normalize_regency(name: str, *, province: str | None = None) -> str:
     return resolve(name, level="regency", parent=parent).name
 
 
+@lru_cache(maxsize=3)
+def _children_index(level: str) -> dict[str, tuple[Region, ...]]:
+    grouped: dict[str, list[Region]] = {}
+    for record in _index(level).values():
+        if record.parent_id is not None:
+            grouped.setdefault(record.parent_id, []).append(record)
+    return {parent: tuple(records) for parent, records in grouped.items()}
+
+
 def children(parent: Region | None = None) -> list[Region]:
     """List provinces, or all immediate children of a region."""
     if parent is None:
@@ -192,7 +201,7 @@ def children(parent: Region | None = None) -> list[Region]:
     if parent.level == "village":
         return []
     level = levels[levels.index(parent.level) + 1]
-    return [r for r in _index(level).values() if r.parent_id == parent.kemendagri]
+    return list(_children_index(level).get(parent.kemendagri, ()))
 
 
 def lineage(region: Region) -> list[Region]:

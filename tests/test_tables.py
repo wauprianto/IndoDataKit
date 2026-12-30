@@ -222,7 +222,7 @@ class CLITests(unittest.TestCase):
         with patch("indodatakit.cli.bps.BPSClient") as client:
             client.return_value.periods.return_value = {"status": "OK"}
             code, out, err = self.run_cli("bps", "periods", "--variable", "145", "--page", "2")
-            self.assertEqual((code, json.loads(out), err), (0, {"status": "OK"}, ""))
+            self.assertEqual((code, json.loads(out), err), (0, {"status": "OK"}, "Layanan ini menggunakan API Badan Pusat Statistik (BPS)."))
             client.return_value.periods.assert_called_once_with("145", domain="0000", page=2)
         with patch("indodatakit.cli.bps.BPSClient") as client:
             code, _, err = self.run_cli("bps", "data", "--variable", "145", "--period", "100", "--page", "2")

@@ -1,5 +1,14 @@
 # Changelog / Catatan perubahan
 
+## 0.2.0b1 — Beta candidate / Kandidat Beta
+
+- Pinned snapshot metadata, offline regional hierarchy and crosswalk audits, ambiguity counts, and an actual reference-code join case study.
+- Opt-in bounded BPS retries, Retry-After budget, safe status metadata, strict JSON parsing and streaming observation decoding.
+- Cached region child lookups, synthetic CSV benchmark and bilingual usage guidance.
+- Versioned beta packaging; no changes to bundled reference CSVs or previously published 0.1.0.
+
+[Release notes / Catatan rilis](docs/releases/0.2.0b1.md)
+
 ## 0.1.0
 
 [Release notes / Catatan rilis](docs/releases/0.1.0.md)

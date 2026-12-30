@@ -6,7 +6,7 @@ import json
 import sys
 from typing import Any
 
-from . import __version__, bps, clean, datasets, holidays, region
+from . import __version__, bps, clean, datasets, holidays, reference, region
 from .table import clean_csv
 
 
@@ -46,6 +46,10 @@ def _parser() -> argparse.ArgumentParser:
     p = sub.add_parser("dataset", help="Export a dataset as JSON Lines / Ekspor data JSON Lines")
     p.add_argument("name", choices=datasets.NAMES)
 
+    p = sub.add_parser("dataset-info", help="Inspect pinned dataset provenance / Lihat sumber data")
+    p.add_argument("name", choices=datasets.NAMES)
+    sub.add_parser("audit-regions", help="Audit bundled regional codes and crosswalk / Audit wilayah")
+
     p = sub.add_parser("bps", help="Query BPS using BPS_API_KEY / Akses BPS")
     p.add_argument("model", choices=["domains", "variables", "periods", "data"])
     p.add_argument("--domain", default="0000")
@@ -53,6 +57,9 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--period")
     p.add_argument("--lang", choices=["ind", "eng"], default="ind")
     p.add_argument("--page", type=int, default=1)
+    p.add_argument("--timeout", type=float, default=20)
+    p.add_argument("--retries", type=int, default=0)
+    p.add_argument("--max-retry-wait", type=float, default=10)
     return parser
 
 
@@ -100,10 +107,17 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "dataset":
             for row in datasets.rows(args.name):
                 _output(row)
+        elif args.command == "dataset-info":
+            _output(reference.dataset_info(args.name))
+        elif args.command == "audit-regions":
+            report = reference.audit_regions()
+            _output(report)
+            return 0 if report["valid"] else 1
         elif args.command == "bps":
             if args.model == "data" and args.page != 1:
                 raise ValueError("--page is not supported by the BPS data endpoint")
-            client = bps.BPSClient(lang=args.lang)
+            client = bps.BPSClient(lang=args.lang, timeout=args.timeout, retries=args.retries,
+                                   max_retry_wait=args.max_retry_wait)
             if args.model == "domains":
                 _output(client.domains(page=args.page))
             elif args.model == "variables":
@@ -112,6 +126,7 @@ def main(argv: list[str] | None = None) -> int:
                 _output(client.periods(args.variable, domain=args.domain, page=args.page))
             else:
                 _output(client.data(args.variable, args.period, domain=args.domain))
+            print(bps.ATTRIBUTION, file=sys.stderr)
     except (OSError, ValueError, bps.BPSError) as exc:
         print(f"indodatakit: {exc}", file=sys.stderr)
         return 2
