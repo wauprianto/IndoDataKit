@@ -55,6 +55,11 @@ jobs:
           python -m pip check
           python -m unittest discover -s tests -v
           sha256sum dist/* >> "$GITHUB_STEP_SUMMARY"
+      - name: Audit the tested wheel's optional runtime dependencies
+        run: |
+          python -m pip install pip-audit==2.10.1
+          "$RUNNER_TEMP/check/bin/python" -m pip freeze --exclude indodatakit > "$RUNNER_TEMP/runtime-requirements.txt"
+          python -m pip_audit --disable-pip --no-deps -r "$RUNNER_TEMP/runtime-requirements.txt"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         id: upload
         with:

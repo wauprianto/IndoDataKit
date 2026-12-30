@@ -25,6 +25,8 @@ def _parser() -> argparse.ArgumentParser:
         if name == "csv":
             p.add_argument("destination")
             p.add_argument("--overwrite", action="store_true")
+            p.add_argument("--spreadsheet-safe", action="store_true",
+                           help="Prefix formula-like text cells and headers with an apostrophe")
             p.add_argument("--errors", choices=["raise", "coerce"], default="raise")
         p.add_argument("--schema", required=True, help="JSON file with a column-to-rule mapping")
         p.add_argument("--delimiter", choices=[",", ";", "|", "tab"], default=",")
@@ -77,7 +79,8 @@ def main(argv: list[str] | None = None) -> int:
             report = clean_csv(args.source, None if audit else args.destination, schema,
                                errors="coerce" if audit else args.errors,
                                delimiter="\t" if args.delimiter == "tab" else args.delimiter,
-                               overwrite=not audit and args.overwrite)
+                               overwrite=not audit and args.overwrite,
+                               spreadsheet_safe=not audit and args.spreadsheet_safe)
             _output(report.as_dict())
             if audit and report.invalid:
                 return 1
@@ -98,13 +101,15 @@ def main(argv: list[str] | None = None) -> int:
             for row in datasets.rows(args.name):
                 _output(row)
         elif args.command == "bps":
+            if args.model == "data" and args.page != 1:
+                raise ValueError("--page is not supported by the BPS data endpoint")
             client = bps.BPSClient(lang=args.lang)
             if args.model == "domains":
                 _output(client.domains(page=args.page))
             elif args.model == "variables":
                 _output(client.variables(args.domain, page=args.page))
             elif args.model == "periods":
-                _output(client.periods(args.variable, domain=args.domain))
+                _output(client.periods(args.variable, domain=args.domain, page=args.page))
             else:
                 _output(client.data(args.variable, args.period, domain=args.domain))
     except (OSError, ValueError, bps.BPSError) as exc:

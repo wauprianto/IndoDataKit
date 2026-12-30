@@ -104,6 +104,51 @@ class CSVTests(unittest.TestCase):
         self.assertEqual(report.columns["total"].invalid_rows, [2])
 
 
+    def test_spreadsheet_safe_all_text_columns_and_headers(self):
+        rows = [
+            ["=header", "formula", "amount", "phone"],
+            ["sample", "=1+1", "-Rp1.250,50", "081234567890"],
+            ["sample", "  +2", "Rp200", "+6281234567890"],
+            ["sample", "－3", "-Rp5", "081234567890"],
+            ["sample", "\ttext", "0", "081234567890"],
+            ["sample", "\ufeff@text", "-Rp6", "081234567890"],
+            ["sample", "normal, quoted", "10", "081234567890"],
+        ]
+        with self.src.open("w", encoding="utf-8", newline="") as stream:
+            csv.writer(stream).writerows(rows)
+        original = self.src.read_bytes()
+        schema = {"amount": "currency", "phone": "phone"}
+        report = clean_csv(self.src, self.dest, schema, spreadsheet_safe=True)
+        with self.dest.open(encoding="utf-8", newline="") as stream:
+            safe = list(csv.reader(stream))
+        self.assertEqual(safe[0], ["'=header", "formula", "amount", "phone"])
+        self.assertEqual([row[1] for row in safe[1:]],
+                         ["'=1+1", "'  +2", "'－3", "'\ttext", "'\ufeff@text", "normal, quoted"])
+        self.assertEqual([row[2] for row in safe[1:]], ["-1250.50", "200", "-5", "0", "-6", "10"])
+        self.assertEqual(safe[1][3], "'+6281234567890")
+        self.assertEqual(self.src.read_bytes(), original)
+        standard = clean_csv(self.src, self.dest, schema, overwrite=True)
+        self.assertEqual(report, standard)
+        with self.dest.open(encoding="utf-8", newline="") as stream:
+            ordinary = list(csv.reader(stream))
+        self.assertEqual(ordinary[0], rows[0])
+        self.assertEqual(ordinary[1][1], "=1+1")
+        self.assertEqual(ordinary[1][3], "+6281234567890")
+
+    def test_spreadsheet_safe_header_collision_is_atomic(self):
+        self.src.write_text("=id,'=id,total\n1,2,3\n", encoding="utf-8")
+        self.dest.write_text("unchanged", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "header names collide"):
+            clean_csv(self.src, self.dest, {"total": "currency"},
+                      overwrite=True, spreadsheet_safe=True)
+        self.assertEqual(self.dest.read_text(encoding="utf-8"), "unchanged")
+        self.assertFalse(list(self.root.glob(".indodatakit-*")))
+
+    def test_spreadsheet_safe_rejects_nonboolean(self):
+        with self.assertRaises(ValueError):
+            clean_csv(self.src, self.dest, self.schema, spreadsheet_safe="yes")
+
+
 @unittest.skipUnless(find_spec("pandas"), "optional pandas integration")
 class PandasTests(unittest.TestCase):
     def test_preserve_index_and_types(self):
@@ -171,3 +216,26 @@ class CLITests(unittest.TestCase):
             self.assertTrue(dest.exists())
             schema.write_text('{"x":"date","x":"number"}', encoding="utf-8")
             self.assertEqual(self.run_cli("audit", str(src), "--schema", str(schema))[0], 2)
+
+
+    def test_bps_period_page_forwarded(self):
+        with patch("indodatakit.cli.bps.BPSClient") as client:
+            client.return_value.periods.return_value = {"status": "OK"}
+            code, out, err = self.run_cli("bps", "periods", "--variable", "145", "--page", "2")
+            self.assertEqual((code, json.loads(out), err), (0, {"status": "OK"}, ""))
+            client.return_value.periods.assert_called_once_with("145", domain="0000", page=2)
+        with patch("indodatakit.cli.bps.BPSClient") as client:
+            code, _, err = self.run_cli("bps", "data", "--variable", "145", "--period", "100", "--page", "2")
+            self.assertEqual(code, 2)
+            self.assertIn("--page", err)
+            client.assert_not_called()
+
+    def test_spreadsheet_safe_cli(self):
+        with TemporaryDirectory() as tmp:
+            src, schema, dest = (Path(tmp) / x for x in ("input.csv", "schema.json", "out.csv"))
+            src.write_text("text,amount\n=1+1,-Rp500\n", encoding="utf-8")
+            schema.write_text('{"amount":"currency"}', encoding="utf-8")
+            rc, out, err = self.run_cli("csv", str(src), str(dest), "--schema", str(schema), "--spreadsheet-safe")
+            self.assertEqual((rc, json.loads(out)["invalid"], err), (0, 0, ""))
+            with dest.open(encoding="utf-8", newline="") as stream:
+                self.assertEqual(list(csv.reader(stream)), [["text", "amount"], ["'=1+1", "-500"]])

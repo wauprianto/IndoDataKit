@@ -57,3 +57,24 @@ jobs:
       - run: python examples/clean_survey.py
       - run: python examples/bps_offline.py
       - run: python -m indodatakit region 32.73.01.1001 --system kemendagri
+
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - name: Audit optional runtime dependencies
+        run: |
+          python -m pip install pip-audit==2.10.1
+          python -m venv "$RUNNER_TEMP/runtime"
+          "$RUNNER_TEMP/runtime/bin/python" -m pip install ".[pandas]"
+          "$RUNNER_TEMP/runtime/bin/python" -m pip check
+          "$RUNNER_TEMP/runtime/bin/python" -m pip freeze --exclude indodatakit > "$RUNNER_TEMP/runtime-requirements.txt"
+          python -m pip_audit --disable-pip --no-deps -r "$RUNNER_TEMP/runtime-requirements.txt"

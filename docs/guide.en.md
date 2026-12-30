@@ -78,6 +78,8 @@ Each record maps column names to values. Only mapped columns change. A missing c
 
 CSV input is UTF-8 with an optional BOM. For semicolon-separated files set `delimiter=";"`. Comma, tab and pipe are also supported. Output numbers use a decimal point and no grouping. Read these back with `Decimal` directly. Output is staged in the destination directory, which must already exist. The default uses a hard link to avoid overwriting another file. On filesystems without hard links, choose another filesystem or explicitly allow replacement with `overwrite=True`. The input itself cannot be the destination.
 
+For spreadsheet use, opt in with `clean_csv(..., spreadsheet_safe=True)` or the CLI flag `--spreadsheet-safe`. Formula-like **text** (including headers and untouched text columns) gets a leading apostrophe; parsed numbers, including negative amounts, stay numeric. The default CSV preserves the original text. This option changes the exported text and may add apostrophes to telephone numbers beginning with +. It is a mitigation, not a guarantee across spreadsheet programs; import untrusted CSV fields as text, and do not re-use spreadsheet-safe output as an unmodified data interchange file.
+
 ### pandas
 
 ```python
@@ -129,7 +131,7 @@ assert geo.in_indonesia_bbox(-6.2, 106.8)
 assert 100 < geo.haversine_km(-6.2, 106.8, -6.91, 107.61) < 130
 ```
 
-`holidays.calendar(year)` lists national holidays in 2026 and 2027. Include collective leave with `include_leave=True`. `is_business_day` assumes Monday through Friday. `business_days` includes the start and excludes the end. Unsupported years raise an error. The rectangular coordinate filter includes sea and neighboring countries. Distances use a spherical Earth model.
+`holidays.calendar(year)` lists national holidays in 2026 and 2027. Include collective leave with `include_leave=True`. `is_business_day` assumes Monday through Friday. `business_days` includes the start and excludes the end. All included days, and the start of an empty interval, must be in the supported years. An exclusive end of 2028-01-01 is valid for an interval entirely in 2027. The rectangular coordinate filter includes sea and neighboring countries. Distances use a spherical Earth model.
 
 Address parsing recognizes common labels and a possible trailing five-digit postal code. The phone rule accepts common mobile and geographic formats starting with 0, 62 or +62. It does not check live service or operator allocations. `validation.is_valid_nik` checks length, nonzero region blocks, date pattern and serial only. Email and postal checks are syntactic. See [privacy notes](../SECURITY.md) before exporting.
 
@@ -143,12 +145,12 @@ from indodatakit.bps import BPSClient, observations
 client = BPSClient(lang="ind", timeout=20)
 domains = client.domains("prov")
 variables = client.variables(domain="0000", page=1)
-periods = client.periods(145, domain="0000")
+periods = client.periods(145, domain="0000", page=1)
 raw = client.data(variable=145, period=100, domain="0000")
 table = observations(raw)
 ```
 
-The example uses IDs from BPS documentation. Availability can change. Use the period ID from the catalog. `iter_variables(max_pages=100)` reads the catalog and raises if the limit is exceeded. `observations` supports dynamic JSON tables with five ID dimensions. It keeps IDs and labels, emits only observed keys and rejects ambiguous splits. Network and payload errors raise `BPSError`. Raw methods return dictionaries. Responses are limited to 32 MiB and redirects are disabled. Save the domain, IDs, retrieval date, metadata and source attribution with your analysis.
+The example uses IDs from BPS documentation. Availability can change. Use the period ID from the catalog. `iter_variables(max_pages=100)` checks page order, stable pagination metadata, unique variable IDs, and the declared total when present; it raises on premature termination, inconsistency, duplicates, or exceeding the page limit. Consume the entire iterator successfully before treating the catalog as complete. `periods(..., page=2)` and `indodatakit bps periods --variable 145 --page 2` select the requested period page. `observations` supports dynamic JSON tables with five ID dimensions. It keeps IDs and labels, emits only observed keys and rejects ambiguous splits. Network and payload errors raise `BPSError`. Raw methods return dictionaries. Responses are limited to 32 MiB and redirects are disabled. Save the domain, IDs, retrieval date, metadata and source attribution with your analysis.
 
 ## 6. Command line
 

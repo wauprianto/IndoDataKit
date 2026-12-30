@@ -22,7 +22,7 @@ class ClientTests(unittest.TestCase):
         for call, suffix in (
             (lambda: self.client.domains(), "domain/type/prov/key/fictional-test-key?lang=eng&page=1"),
             (lambda: self.client.variables(page=2), "list/model/var/domain/0000/key/fictional-test-key?lang=eng&page=2"),
-            (lambda: self.client.periods(145), "list/model/th/domain/0000/key/fictional-test-key?lang=eng&var=145"),
+            (lambda: self.client.periods(145, page=2), "list/model/th/domain/0000/key/fictional-test-key?lang=eng&var=145&page=2"),
             (lambda: self.client.data(145, 100), "list/model/data/domain/0000/var/145/th/100/key/fictional-test-key?lang=eng"),
         ):
             self.open.return_value = response()
@@ -40,6 +40,7 @@ class ClientTests(unittest.TestCase):
     def test_bad_args_no_requests(self):
         for f in (lambda: self.client.domains("invalid"), lambda: self.client.data("1/x", 2),
                   lambda: self.client.variables("123"), lambda: self.client.variables(page=0),
+                  lambda: self.client.periods(145, page=0), lambda: self.client.periods(145, page=True),
                   lambda: BPSClient("a", timeout=0), lambda: BPSClient("a", lang="id")):
             with self.assertRaises(ValueError):
                 f()
@@ -64,18 +65,92 @@ class ClientTests(unittest.TestCase):
             self.client.variables()
 
     def test_iter_pages(self):
-        self.open.side_effect = [response(data=[{"page": p, "pages": "2"}, [{"id": p}]]) for p in (1, 2)]
-        self.assertEqual(list(self.client.iter_variables()), [{"id": 1}, {"id": 2}])
+        self.open.side_effect = [
+            response(data=[{"page": p, "pages": "2", "count": 1, "total": "2"},
+                           [{"var_id": p}]]) for p in (1, 2)
+        ]
+        self.assertEqual(list(self.client.iter_variables()), [{"var_id": 1}, {"var_id": 2}])
 
     def test_pagination_guards(self):
-        self.open.return_value = response(data=[{"pages": 2}, []])
-        with self.assertRaises(BPSError):
+        self.open.return_value = response(data=[{"page": 1, "pages": 2}, [{"var_id": 1}]])
+        with self.assertRaisesRegex(BPSError, "page limit"):
             list(self.client.iter_variables(max_pages=1))
+        self.assertEqual(self.open.call_count, 1)
         self.open.return_value = response(data=[{"page": 3, "pages": 3}, []])
         with self.assertRaises(BPSError):
             list(self.client.iter_variables())
         self.open.return_value = response(data=[])
         self.assertEqual(list(self.client.iter_variables()), [])
+
+
+    def test_duplicate_catalog_ids(self):
+        self.open.side_effect = [
+            response(data=[{"page": 1, "pages": 2}, [{"var_id": 145}]]),
+            response(data=[{"page": 2, "pages": 2}, [{"var_id": "0145"}]]),
+        ]
+        with self.assertRaisesRegex(BPSError, "Duplicate"):
+            list(self.client.iter_variables())
+
+    def test_duplicate_ids_within_page(self):
+        self.open.return_value = response(
+            data=[{"page": 1, "pages": 1}, [{"var_id": 145}, {"var_id": "145"}]]
+        )
+        with self.assertRaisesRegex(BPSError, "Duplicate"):
+            list(self.client.iter_variables())
+
+    def test_early_empty_or_unavailable_catalog_is_error(self):
+        for later in (
+            response(data=[]),
+            response(**{"data-availability": "list-not-available", "data": []}),
+            response(data=[{"page": 2, "pages": 3}, []]),
+        ):
+            self.open.side_effect = [
+                response(data=[{"page": 1, "pages": 3}, [{"var_id": 1}]]),
+                later,
+            ]
+            with self.subTest(later=later), self.assertRaises(BPSError):
+                list(self.client.iter_variables())
+
+    def test_pagination_metadata_and_count_guards(self):
+        for info in (
+            {"page": 1, "pages": 2.5},
+            {"page": True, "pages": 1},
+            {"page": 0, "pages": 1},
+            {"pages": 1},
+            {"page": 1, "pages": 1, "count": 2},
+            {"page": 1, "pages": 1, "total": 0},
+            {"page": 1, "pages": 1, "total": 2},
+        ):
+            self.open.side_effect = None
+            self.open.return_value = response(data=[info, [{"var_id": 1}]])
+            with self.subTest(info=info), self.assertRaises(BPSError):
+                list(self.client.iter_variables())
+
+    def test_reject_changed_page_count_or_total(self):
+        for later in (
+            {"page": 2, "pages": 3, "total": 3},
+            {"page": 2, "pages": 2, "total": 4},
+            {"page": 2, "pages": 2, "total": 3},
+        ):
+            self.open.side_effect = [
+                response(data=[{"page": 1, "pages": 2, "total": 2}, [{"var_id": 1}]]),
+                response(data=[later, [{"var_id": 2}]]),
+            ]
+            with self.subTest(later=later), self.assertRaises(BPSError):
+                list(self.client.iter_variables())
+
+    def test_invalid_catalog_identifiers(self):
+        for item in ({}, {"var_id": True}, {"var_id": -1}, {"var_id": "abc"}, None):
+            self.open.side_effect = None
+            self.open.return_value = response(data=[{"page": 1, "pages": 1}, [item]])
+            with self.subTest(item=item), self.assertRaises(BPSError):
+                list(self.client.iter_variables())
+
+    def test_empty_catalog_and_optional_total(self):
+        self.open.return_value = response(data=[{"page": 1, "pages": 1, "total": 0}, []])
+        self.assertEqual(list(self.client.iter_variables()), [])
+        self.open.return_value = response(data=[{"page": 1, "pages": 1}, [{"var_id": "145"}]])
+        self.assertEqual(list(self.client.iter_variables()), [{"var_id": "145"}])
 
 
 class ObservationTests(unittest.TestCase):
