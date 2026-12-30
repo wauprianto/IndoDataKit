@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "indodatakit"
+version = "0.1.0"
+description = "Parse, validate and join Indonesian data in Python, pandas and CSV files"
+readme = "README.md"
+authors = [{name = "wauprianto and IndoDataKit contributors"}]
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE", "licenses/*.txt", "DATA_SOURCES.md"]
+keywords = ["indonesia", "rupiah", "bps", "kemendagri", "data-cleaning", "csv"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Natural Language :: Indonesian",
+    "Natural Language :: English",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/wauprianto/IndoDataKit"
+Documentation = "https://github.com/wauprianto/IndoDataKit/tree/main/docs"
+Issues = "https://github.com/wauprianto/IndoDataKit/issues"
+
+[project.optional-dependencies]
+pandas = ["pandas>=2.0"]
+dev = ["build>=1.2", "pandas>=2.0", "coverage>=7"]
+
+[project.scripts]
+indodatakit = "indodatakit.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = false
+
+[tool.setuptools.package-data]
+indodatakit = ["data/*.csv", "py.typed"]

@@ -1,0 +1,58 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }} · Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, python: "3.10", pandas: false}
+          - {os: ubuntu-latest, python: "3.12", pandas: true}
+          - {os: ubuntu-latest, python: "3.14", pandas: true}
+          - {os: windows-latest, python: "3.12", pandas: true}
+          - {os: macos-latest, python: "3.13", pandas: false}
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install .
+      - if: matrix.pandas
+        run: python -m pip install ".[pandas]"
+      - run: python tools/verify_data.py
+      - run: python -m unittest discover -s tests -v
+      - run: indodatakit --version
+      - run: python -m indodatakit region 3171 --system bps
+
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install build twine
+      - run: python -m build
+      - run: python -m twine check --strict dist/*
+      - run: python -m pip install dist/*.whl
+      - run: python examples/clean_survey.py
+      - run: python examples/bps_offline.py
+      - run: python -m indodatakit region 32.73.01.1001 --system kemendagri

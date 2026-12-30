@@ -1,0 +1,168 @@
+# Panduan pengguna IndoDataKit
+
+[English](guide.en.md) · [Bahasa Indonesia](guide.id.md) · [Instalasi](../README.id.md) · [Versi data](../DATA_SOURCES.md)
+
+Jalankan contoh dari folder utama repository setelah instalasi. Baca nomor telepon dan kode wilayah sebagai teks agar angka nol di depan tetap tersimpan.
+
+## 1. Pilih aturan
+
+Panggil `clean.date(nilai)` atau gunakan nama aturan yang sama dalam skema JSON. Fungsi tunggal memunculkan `ValueError` jika masukan tidak didukung. Pengolahan tabel membedakan nilai kosong dari kesalahan format.
+
+| Aturan | Masukan | Hasil |
+| --- | --- | --- |
+| `currency` | `(Rp 1.250,50)` | `Decimal('-1250.50')` |
+| `number` | `1.234,5` | `Decimal('1234.5')` |
+| `percent` | `12,5%` | `Decimal('0.125')` |
+| `date` | `17 Agustus 2026` | `2026-08-17` |
+| `datetime` | `17/8/2026 08:30 WITA` | `2026-08-17T08:30:00+08:00` |
+| `province` | `Jateng` | `Jawa Tengah` |
+| `regency` | `Kab. Bogor` | `Kabupaten Bogor` |
+| `bps_to_kemendagri` | `3171` | `3174` |
+| `kemendagri_to_bps` | `31.74` | `3171` |
+| `address` | `Jl. Melati No. 1` | `Jalan Melati Nomor 1` |
+| `postal_code` | `40123` | `'40123'` |
+| `phone` | `0812-3456-7890` | `+6281234567890` |
+| `text` | `Bali    Barat` | `Bali Barat` |
+| `yes_no` | `tdk` | `False` |
+| `mask_email` | `demo@example.invalid` | `d***@example.invalid` |
+| `mask_phone` | `0812-3456-7890` | `+62*******7890` |
+| `mask_nik` | `9999992902000001` | `************0001` |
+
+### Desimal dan tanggal
+
+```python
+from decimal import Decimal
+from indodatakit import clean, format_number, format_rupiah, parse_date, format_date
+
+assert clean.currency("Rp 2,5 juta") == Decimal("2500000")
+assert clean.number("1.234") == 1234
+assert clean.number("1,234") == Decimal("1.234")
+assert format_number(Decimal("12.345"), decimals=2) == "12,35"
+assert format_rupiah("1500,5", decimals=2) == "Rp1.500,50"
+assert parse_date("17/8/2026").weekday() == 0
+assert format_date("2026-08-17", weekday=True) == "Senin, 17 Agustus 2026"
+```
+
+Teks mengikuti format Indonesia. Titik memisahkan kelompok ribuan dan koma memisahkan pecahan. Gunakan angka Python atau `Decimal` untuk angka berformat mesin. Parser rupiah menerima Rp, IDR, tanda kurung untuk nilai negatif, akhiran `,-` pada bilangan bulat, serta rb/ribu, jt/juta, miliar/milyar, dan triliun. Singkatan `M` ditolak karena ambigu. Persentase memerlukan tanda persen. Nilai tepat di tengah dibulatkan menjauhi nol. Pilih 0–20 angka desimal.
+
+Tanggal numerik diawali hari dan memakai tahun empat digit, kecuali format ISO YYYY-MM-DD. Nama bulan dapat disingkat. Nama hari yang dicantumkan harus sesuai. Gunakan `dates.parse_datetime` untuk memperoleh objek waktu dengan zona WIB, WITA, atau WIT yang tertulis pada masukan.
+
+## 2. Bersihkan survei dan periksa kesalahan
+
+```python
+import json
+from pathlib import Path
+from indodatakit import clean_records, clean_csv
+from indodatakit.datasets import rows
+
+schema = json.loads(Path("examples/schema.json").read_text(encoding="utf-8"))
+result, report = clean_records(rows("sample"), schema, errors="coerce")
+assert report.rows == 4 and report.invalid == 3
+assert report.columns["persen"].missing == 1
+assert report.columns["kab_kota"].invalid_rows == [4]
+assert result[3]["kab_kota"] is None
+
+audit = clean_csv("src/indodatakit/data/sample.csv", None, schema, errors="coerce")
+assert report == audit
+print(json.dumps(report.as_dict(), indent=2))
+```
+
+Setiap baris memetakan nama kolom ke nilai. Hanya kolom dalam skema yang diubah. Kolom yang tidak ditemukan, aturan tak dikenal, judul kolom ganda, atau bentuk baris yang rusak menghentikan proses. Laporan menghitung sel valid, kosong, dan tidak valid per kolom. `invalid` menghitung total sel bermasalah. `invalid_rows` menyimpan maksimal 20 posisi pertama per kolom, mulai dari 1 tanpa menghitung judul. Nilai mentah tidak dicantumkan.
+
+| Pengaturan | Perilaku |
+| --- | --- |
+| `errors="raise"` | Bawaan. Berhenti dengan `CellError` berisi baris, kolom, dan aturan. |
+| `errors="coerce"` | Ganti nilai bermasalah dengan `None` atau sel CSV kosong. Tinjau laporan sebelum analisis. |
+| `None`, `""` | Dihitung sebagai nilai hilang, termasuk teks berisi spasi saja. Nol tetap valid. |
+| `destination=None` | Audit tanpa menulis berkas keluaran. |
+
+Masukan CSV memakai UTF-8 dengan atau tanpa BOM. Untuk berkas berpemisah titik koma gunakan `delimiter=";"`. Koma, tab, dan garis tegak juga didukung. Keluaran memakai titik desimal tanpa pemisah ribuan. Saat membacanya kembali, gunakan `Decimal` secara langsung. Program menyiapkan berkas di folder tujuan yang sudah ada. Secara bawaan program memakai hard link untuk mencegah penimpaan. Jika sistem berkas tidak mendukungnya, pilih tempat lain atau izinkan penggantian melalui `overwrite=True`. Berkas masukan tidak boleh dijadikan tujuan.
+
+### pandas
+
+```python
+from indodatakit.pandas import clean_dataframe, load_dataset
+
+source = load_dataset("sample")
+frame, report = clean_dataframe(source, {"nominal": "currency", "provinsi": "province"}, errors="coerce")
+assert source.loc[0, "provinsi"] == "Jabar"
+assert frame.loc[0, "provinsi"] == "Jawa Barat"
+print(frame.groupby("provinsi")["nominal"].count())
+```
+
+Instal dengan `python -m pip install ".[pandas]"`. Saat membaca CSV sendiri, gunakan `pd.read_csv(path, dtype="string", keep_default_na=False)`. Hasil mempertahankan indeks dan kolom lain. Kolom yang dibersihkan bertipe object agar dapat menyimpan desimal dan `None`. Nilai null pandas dihitung sebagai data hilang. DataFrame asal tetap utuh.
+
+## 3. Pastikan wilayah sebelum menggabungkan data
+
+```python
+from indodatakit.region import by_code, children, convert_code, lineage, resolve, search
+
+city = resolve("Kota Bandung", level="regency")
+district = resolve("Sukasari", level="district", parent=city)
+ward = by_code("32.73.01.1001", system="kemendagri")
+assert ward in children(district)
+assert [r.name for r in lineage(ward)] == ["Jawa Barat", "Kota Bandung", "Sukasari", "Sukarasa"]
+assert convert_code("3171", source="bps", target="kemendagri") == "3174"
+assert len(search("Bandung", level="regency", partial=True)) == 3
+```
+
+Gunakan tingkat `province`, `regency` untuk kabupaten/kota, `district` untuk kecamatan, dan `village` untuk desa/kelurahan. `children()` menampilkan semua provinsi. Parameter `parent` menerima wilayah induk pada tingkat mana pun di atasnya. `resolve` mengharuskan satu hasil. Jika terjadi `AmbiguousRegionError`, tinjau `.candidates`. Gunakan pencarian parsial hanya untuk menjelajah. Atribut setiap entri meliputi `name`, `level`, `kemendagri`, `bps`, dan `parent_id`. Kode induk selalu memakai Kemendagri. Kode BPS tersedia untuk dua tingkat teratas. Konversi yang tidak tersedia memunculkan kesalahan.
+
+`datasets.rows(name)` membaca satu per satu sebagai kamus berisi teks. `datasets.load(name)` menghasilkan daftar. Pilih `provinces`, `regencies`, `districts`, `villages`, `crosswalk`, `holidays`, atau `sample`. Indeks dibuat saat tingkat wilayah pertama kali dicari. Gunakan `rows` agar hemat memori saat membaca desa sekali saja.
+
+## 4. Kalender, alamat, dan validasi
+
+```python
+from indodatakit import address, geo, holidays, phone, text, validation
+
+item = address.parse_address("Jl. Mawar No.7 RT 2/RW 5, Bandung 40123")
+assert (item.rt, item.rw, item.postal_code) == ("002", "005", "40123")
+assert text.tokenize("Anak-anak, belajar!") == ["anak-anak", "belajar"]
+assert text.clean_text("  IYA ", lowercase=True) == "iya"
+assert phone.local_phone("+6281234567890") == "081234567890"
+assert validation.is_valid_phone("081234567890", mobile_only=True)
+assert validation.is_valid_postal_code("40123")
+assert validation.is_valid_email("demo@example.invalid")
+assert holidays.is_holiday("17 Agustus 2026")
+assert holidays.business_days("2026-12-21", "2026-12-28", include_leave=True) == 3
+assert geo.in_indonesia_bbox(-6.2, 106.8)
+assert 100 < geo.haversine_km(-6.2, 106.8, -6.91, 107.61) < 130
+```
+
+`holidays.calendar(year)` memuat libur nasional 2026 dan 2027. Aktifkan `include_leave=True` untuk memasukkan cuti bersama. `is_business_day` memakai hari Senin hingga Jumat. `business_days` menghitung tanggal awal dan mengecualikan tanggal akhir. Tahun di luar cakupan memunculkan kesalahan. Filter koordinat berbentuk persegi panjang mencakup laut dan negara tetangga. Jarak dihitung sepanjang lintasan lingkaran besar pada model bumi bulat.
+
+Pengurai alamat mengenali singkatan umum dan kemungkinan kode pos lima angka di akhir. Aturan telepon menerima format umum seluler dan telepon tetap berawalan 0, 62, atau +62. Status aktif maupun alokasi operator tidak diperiksa. `validation.is_valid_nik` hanya memeriksa panjang, blok wilayah bukan nol, pola tanggal, dan nomor urut. Email dan kode pos diperiksa secara sintaksis. Baca [catatan privasi](../SECURITY.md) sebelum mengekspor.
+
+## 5. Web API BPS
+
+[Contoh luring](../examples/bps_offline.py) tidak memerlukan kunci. Untuk permintaan langsung, sediakan `BPS_API_KEY` melalui variabel lingkungan atau pengelola rahasia. Dapatkan kunci dari [portal BPS](https://webapi.bps.go.id/developer/). Ikuti [panduan API](https://webapi.bps.go.id/documentation/) dan pilih ID dari hasil layanan.
+
+```python
+from indodatakit.bps import BPSClient, observations
+
+client = BPSClient(lang="ind", timeout=20)
+domains = client.domains("prov")
+variables = client.variables(domain="0000", page=1)
+periods = client.periods(145, domain="0000")
+raw = client.data(variable=145, period=100, domain="0000")
+table = observations(raw)
+```
+
+Contoh memakai ID dalam dokumentasi BPS. Ketersediaan dapat berubah. Gunakan ID periode dari katalog. `iter_variables(max_pages=100)` menelusuri katalog dan memunculkan kesalahan jika melewati batas. `observations` mendukung tabel dinamis JSON dengan lima dimensi ID. Fungsi ini mempertahankan ID dan label, mengeluarkan kunci yang ada, dan menolak pemisahan ambigu. Masalah jaringan atau struktur respons memunculkan `BPSError`. Metode akses langsung menghasilkan kamus. Ukuran respons dibatasi 32 MiB dan pengalihan URL dinonaktifkan. Simpan domain, ID, tanggal akses, metadata, dan atribusi sumber dalam analisis.
+
+## 6. Terminal
+
+```bash
+indodatakit --help
+indodatakit clean currency "1,5 juta"
+indodatakit clean date "17 Agustus 2026"
+indodatakit region "Bandung" --level regency
+indodatakit region 3171 --system bps
+indodatakit region Sukarasa --level village --parent 327301
+indodatakit holidays 2027 --include-leave
+indodatakit dataset provinces
+indodatakit audit src/indodatakit/data/sample.csv --schema examples/schema.json
+indodatakit csv src/indodatakit/data/sample.csv cleaned.local.csv --schema examples/schema.json --errors coerce
+```
+
+Anda juga dapat menjalankan `python -m indodatakit`. Hilangkan nilai terakhir pada `clean` untuk membaca satu baris dari stdin. Gunakan `--delimiter tab` untuk TSV. `dataset` menghasilkan JSON Lines. `region` dan `holidays` menghasilkan larik JSON. `bps variables --domain 0000` memerlukan kunci dari lingkungan. Kode keluar `0` berarti berhasil, `1` berarti ada temuan audit atau pencarian nama kosong, dan `2` berarti pemrosesan gagal. Ekspor dengan coerce yang berhasil menghasilkan kode `0` meskipun sejumlah nilai dikosongkan.

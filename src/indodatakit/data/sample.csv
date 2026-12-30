@@ -1,0 +1,5 @@
+id,tanggal,provinsi,kab_kota,nominal,persen,aktif,email
+A01,17 Agustus 2026,Jabar,Kota Bandung,"Rp1.250.000,50","12,5%",Ya,contoh1@example.invalid
+A02,18/08/2026,DIY,Kab. Sleman,"1,5 jt",8%,tidak,contoh2@example.invalid
+A03,2026-08-19,DKI,Jaksel,Rp750.000,,iya,contoh3@example.invalid
+A04,31/02/2026,Jawa Barat,Bandung,batal,0%,tdk,contoh4@example.invalid

@@ -1,0 +1,2 @@
+* text=auto eol=lf
+src/indodatakit/data/*.csv text eol=lf linguist-vendored

@@ -1,0 +1,9 @@
+{
+  "tanggal": "date",
+  "provinsi": "province",
+  "kab_kota": "regency",
+  "nominal": "currency",
+  "persen": "percent",
+  "aktif": "yes_no",
+  "email": "mask_email"
+}
