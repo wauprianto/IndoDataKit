@@ -1,0 +1,91 @@
+name: BPS live verification
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bps-live-verification
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    if: github.repository == 'wauprianto/IndoDataKit' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: bps-live
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - name: Verify public BPS statistics (bounded, read only)
+        env:
+          BPS_API_KEY: ${{ secrets.BPS_API_KEY }}
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python - <<'PY'
+          import os
+          import re
+          from indodatakit.bps import BPSClient, BPSError, observations
+
+          if not os.environ.get("BPS_API_KEY", "").strip():
+              raise SystemExit("BPS_API_KEY is missing in the protected environment.")
+          stage = "initialization"
+          try:
+              client = BPSClient(lang="ind", timeout=20)
+              print("Layanan ini menggunakan API Badan Pusat Statistik (BPS).", flush=True)
+
+              def rows(body):
+                  data = body.get("data")
+                  if not isinstance(data, list) or len(data) != 2:
+                      raise ValueError("Unexpected list shape")
+                  meta, items = data
+                  if not isinstance(meta, dict) or not isinstance(items, list) or not items:
+                      raise ValueError("Empty or unexpected list shape")
+                  if not all(isinstance(item, dict) for item in items):
+                      raise ValueError("Unexpected list records")
+                  return meta, items
+
+              stage = "domains"
+              _, domains = rows(client.domains("prov"))
+              print(f"PASS domains: {len(domains)} records on first page", flush=True)
+
+              stage = "variables (first page, metadata and unique IDs)"
+              # Only the first page is fetched; do not harvest the catalog.
+              first = next(client.iter_variables("0000", max_pages=1000))
+              if "var_id" not in first:
+                  raise ValueError("Missing variable ID")
+              print("PASS variables: first page and pagination metadata validated", flush=True)
+
+              stage = "periods"
+              # Variable 145 is the documented BPS example.
+              _, periods = rows(client.periods(145, domain="0000", page=1))
+              period_ids = [
+                  str(item["th_id"]) for item in periods
+                  if "th_id" in item and re.fullmatch(r"[0-9]{1,16}", str(item["th_id"]))
+              ]
+              if not period_ids:
+                  raise ValueError("No valid period ID")
+              period = "100" if "100" in period_ids else period_ids[0]
+              print(f"PASS periods: {len(period_ids)} IDs on first page", flush=True)
+
+              stage = "dynamic table / observation decoding"
+              payload = client.data(145, period, domain="0000")
+              decoded = observations(payload)
+              if not decoded or len(decoded) != len(payload["datacontent"]):
+                  raise ValueError("No decoded observations or count mismatch")
+              print(f"PASS dynamic table: {len(decoded)} decoded observations", flush=True)
+              print("BPS LIVE SMOKE: PASS (four read-only requests; no response bodies saved)", flush=True)
+          except (BPSError, ValueError, KeyError, StopIteration, TypeError, OSError):
+              # A credential is part of the HTTPS URL; never print an error
+              # object, traceback, response body, request URL, or API token.
+              raise SystemExit(f"BPS LIVE SMOKE: FAIL at {stage}; no sensitive details logged.") from None
+          except Exception:
+              raise SystemExit(f"BPS LIVE SMOKE: FAIL at {stage}; unexpected error was suppressed.") from None
+          PY
