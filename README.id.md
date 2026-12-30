@@ -3,6 +3,7 @@
 **Bahasa Indonesia** · [English](README.md) · [Panduan](docs/guide.id.md) · [Sumber data](DATA_SOURCES.md) · [Kontribusi](CONTRIBUTING.md)
 
 [![Pengujian](https://github.com/wauprianto/IndoDataKit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wauprianto/IndoDataKit/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/indodatakit)](https://pypi.org/project/indodatakit/)
 ![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-326891)
 [![MIT](https://img.shields.io/badge/lisensi-MIT-16826c)](LICENSE)
 
@@ -20,7 +21,7 @@ clean.bps_to_kemendagri("3171")    # '3174'
 
 ## Instalasi
 
-Gunakan Python 3.10 atau lebih baru dalam lingkungan virtual. **Setelah 0.1.0 terbit**, periksa apakah [halaman PyPI](https://pypi.org/project/indodatakit/0.1.0/) menautkan proyek `wauprianto/IndoDataKit` sebelum menginstal. Selama paket belum terbit, ikuti petunjuk GitHub di bawah.
+Gunakan Python 3.10 atau lebih baru dalam lingkungan virtual. **Alpha 0.1.0 sudah terbit di [PyPI](https://pypi.org/project/indodatakit/0.1.0/).** Instal versi teruji di bawah. Kode sumber ini menargetkan kandidat Beta 0.2.0b1; baca [catatan rilis](docs/releases/0.2.0b1.md). Sebelum kandidat tersebut dipublikasikan, bangun dari checkout sumber yang ditinjau.
 
 ```bash
 python -m pip install "indodatakit==0.1.0"
@@ -43,6 +44,19 @@ python examples/clean_survey.py
 ```
 
 Untuk mengolah DataFrame, jalankan `python -m pip install ".[pandas]"`. Di Windows, Anda bisa menggunakan `py` sebagai pengganti `python`. Jika belum memakai Git, [unduh kode sumber](https://github.com/wauprianto/IndoDataKit/archive/refs/heads/main.zip), ekstrak, lalu jalankan tiga perintah terakhir di folder yang memuat `pyproject.toml`.
+
+## Beta: audit data sebelum penggabungan
+
+Kandidat Beta menambahkan laporan snapshot, audit struktur, dan studi penggabungan yang dapat diulang menggunakan data administratif nyata dalam paket. Jalankan dari checkout Beta:
+
+```bash
+indodatakit dataset-info crosswalk
+indodatakit audit-regions
+python examples/region_join_audit.py
+python tools/benchmark.py --rows 10000 100000
+```
+
+Audit memeriksa checksum, keunikan ID, kesesuaian induk, dan 552 pasangan kode yang didukung. Nama ambigu dihitung tanpa menebak wilayahnya. Snapshot wilayah 2025 tetap sama dan bukan sertifikasi versi terkini. Klien BPS opsional menambah retry berbatas yang harus diaktifkan secara eksplisit serta decoding observasi streaming. Baca [ketentuan BPS](https://webapi.bps.go.id/developer/) sebelum menggunakan kunci aplikasi terdaftar sendiri.
 
 ## Hindari kekeliruan saat menggabungkan data
 

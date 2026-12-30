@@ -92,7 +92,7 @@ assert frame.loc[0, "provinsi"] == "Jawa Barat"
 print(frame.groupby("provinsi")["nominal"].count())
 ```
 
-From the repository root, use `python -m pip install ".[pandas]"`. After publication, use `python -m pip install "indodatakit[pandas]==0.1.0"` outside the repository. For your CSV, choose `pd.read_csv(path, dtype="string", keep_default_na=False)`. The result preserves the index and untouched columns. Selected columns use object dtype to keep decimals and `None`. pandas nulls count as missing. The original frame is unchanged.
+From the repository root, use `python -m pip install ".[pandas]"`. For the published Alpha, use `python -m pip install "indodatakit[pandas]==0.1.0"` outside the repository. For your CSV, choose `pd.read_csv(path, dtype="string", keep_default_na=False)`. The result preserves the index and untouched columns. Selected columns use object dtype to keep decimals and `None`. pandas nulls count as missing. The original frame is unchanged.
 
 ## 3. Resolve a place before joining
 
@@ -140,17 +140,26 @@ Address parsing recognizes common labels and a possible trailing five-digit post
 The [offline example](../examples/bps_offline.py) needs no key. For live requests supply `BPS_API_KEY` through your environment or secret manager. Obtain your own key from the [BPS portal](https://webapi.bps.go.id/developer/). Follow the [API guide](https://webapi.bps.go.id/documentation/) and choose IDs returned by the service.
 
 ```python
-from indodatakit.bps import BPSClient, observations
+from indodatakit.bps import BPSClient, observations, ATTRIBUTION
 
-client = BPSClient(lang="ind", timeout=20)
+client = BPSClient(lang="ind", timeout=20, retries=2, max_retry_wait=10)
 domains = client.domains("prov")
 variables = client.variables(domain="0000", page=1)
 periods = client.periods(145, domain="0000", page=1)
 raw = client.data(variable=145, period=100, domain="0000")
 table = observations(raw)
+print(ATTRIBUTION)
 ```
 
 The example uses IDs from BPS documentation. Availability can change. Use the period ID from the catalog. `iter_variables(max_pages=100)` checks page order, stable pagination metadata, unique variable IDs, and the declared total when present; it raises on premature termination, inconsistency, duplicates, or exceeding the page limit. Consume the entire iterator successfully before treating the catalog as complete. `periods(..., page=2)` and `indodatakit bps periods --variable 145 --page 2` select the requested period page. `observations` supports dynamic JSON tables with five ID dimensions. It keeps IDs and labels, emits only observed keys and rejects ambiguous splits. Network and payload errors raise `BPSError`. Raw methods return dictionaries. Responses are limited to 32 MiB and redirects are disabled. Save the domain, IDs, retrieval date, metadata and source attribution with your analysis.
+
+### Reliability and attribution (Beta)
+
+Retries default to zero; opt in to at most three extra attempts for transient HTTP or transport errors. The per-attempt socket timeout is 0–120 seconds; the cumulative retry-wait budget is 0–60 seconds. A Retry-After delay exceeding that budget causes a failure, rather than an early retry. Invalid payloads, authentication errors and TLS errors are not retried. `BPSError.status_code` and `retryable` describe errors without exposing credentials. This is not an overall wall-clock deadline or an assigned BPS rate limit. Make requests only when permitted by your application's quota.
+
+`iter_observations(raw)` avoids allocating the full output list; earlier rows may be emitted before a later malformed key fails. `observations` retains the complete-list interface. For CLI requests, `--timeout`, `--retries`, and `--max-retry-wait` configure the same policy, and the required attribution is printed to stderr while stdout remains JSON.
+
+Display the BPS attribution in applications using these data, use the registered application's own credential, preserve source metadata, and obtain BPS permission if using the WebAPI commercially. The client and project are independent of BPS. See the [official terms](https://webapi.bps.go.id/developer/).
 
 ## 6. Command line
 
@@ -163,6 +172,8 @@ indodatakit region 3171 --system bps
 indodatakit region Sukarasa --level village --parent 327301
 indodatakit holidays 2027 --include-leave
 indodatakit dataset provinces
+indodatakit dataset-info crosswalk
+indodatakit audit-regions
 indodatakit audit src/indodatakit/data/sample.csv --schema examples/schema.json
 indodatakit csv src/indodatakit/data/sample.csv cleaned.local.csv --schema examples/schema.json --errors coerce
 ```

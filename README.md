@@ -3,6 +3,7 @@
 [**Bahasa Indonesia**](https://github.com/wauprianto/IndoDataKit/blob/main/README.id.md) · **English** · [User guide](https://github.com/wauprianto/IndoDataKit/blob/main/docs/guide.en.md) · [Data sources](https://github.com/wauprianto/IndoDataKit/blob/main/DATA_SOURCES.md) · [Contribute](https://github.com/wauprianto/IndoDataKit/blob/main/CONTRIBUTING.md)
 
 [![Tests](https://github.com/wauprianto/IndoDataKit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wauprianto/IndoDataKit/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/indodatakit)](https://pypi.org/project/indodatakit/)
 ![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-326891)
 [![MIT](https://img.shields.io/badge/license-MIT-16826c)](https://github.com/wauprianto/IndoDataKit/blob/main/LICENSE)
 
@@ -20,7 +21,7 @@ clean.bps_to_kemendagri("3171")    # '3174'
 
 ## Installation
 
-Use Python 3.10 or newer in a virtual environment. **Once 0.1.0 is published**, check [the PyPI listing](https://pypi.org/project/indodatakit/0.1.0/) for the project link to `wauprianto/IndoDataKit` before installing. Until then, use the GitHub instructions below.
+Use Python 3.10 or newer in a virtual environment. **The 0.1.0 Alpha is published on [PyPI](https://pypi.org/project/indodatakit/0.1.0/).** Install the reviewed version below. The source tree targets the 0.2.0b1 Beta candidate; see [release notes](docs/releases/0.2.0b1.md). Until that candidate is published, build it from the reviewed source checkout.
 
 ```bash
 python -m pip install "indodatakit==0.1.0"
@@ -43,6 +44,19 @@ python examples/clean_survey.py
 ```
 
 Install `python -m pip install ".[pandas]"` for DataFrames. On Windows, `py` also works as the Python launcher. Without Git, [download the source](https://github.com/wauprianto/IndoDataKit/archive/refs/heads/main.zip), unzip it and run the last three commands inside the folder containing `pyproject.toml`.
+
+## Beta: audit data before joining
+
+The Beta candidate adds a machine-readable snapshot report, structural audit, and a reproducible join study using real bundled administrative records. Run these from the Beta checkout:
+
+```bash
+indodatakit dataset-info crosswalk
+indodatakit audit-regions
+python examples/region_join_audit.py
+python tools/benchmark.py --rows 10000 100000
+```
+
+The audit checks checksums, unique IDs, parent alignment and all 552 supported crosswalk pairs; it counts ambiguous names without guessing. The bundled 2025 regional snapshot remains unchanged, not certified current. The optional BPS client adds bounded, opt-in retries and streaming observation decoding. See the [BPS terms](https://webapi.bps.go.id/developer/) before using your own registered application's key.
 
 ## Catch incorrect joins
 

@@ -47,3 +47,10 @@ The [sample](src/indodatakit/data/sample.csv) and all test fixtures are syntheti
 Seluruh data contoh dan pengujian bersifat sintetis. Ketentuan pemakaian dan atribusi data Web API BPS berlaku terpisah. Paket tidak menyertakan kunci API atau seri statistik hasil unduhan. Pemeriksaan pola NIK dilakukan secara lokal tanpa mengakses data kependudukan.
 
 Run `python tools/verify_data.py` to check the bundled files against the recorded digests. Jalankan perintah yang sama untuk memeriksa keutuhan berkas acuan.
+
+
+## Beta provenance and quality audit / Audit kualitas Beta
+
+The 0.2.0b1 candidate keeps the exact 2025 administrative bytes and 552 reviewed mapping pairs from 0.1.0. `indodatakit dataset-info crosswalk` exposes pinned sources and the mixed vintage; `indodatakit audit-regions` checks local digests, unique codes, hierarchy, complete supported mappings and ambiguous names. No official updated boundaries are asserted. See the [reproducible attribution and audit study](docs/releases/0.2.0b1.md).
+
+Kandidat Beta mempertahankan berkas wilayah dan pemetaan lama. Audit membuktikan konsistensi internal, bukan kesesuaian resmi terkini. Penggunaan data API tetap mengikuti [ketentuan resmi BPS](https://webapi.bps.go.id/developer/). Kredensial hanya untuk aplikasi terdaftar; penggunaan komersial memerlukan persetujuan BPS sesuai ketentuan. Atribusi yang diwajibkan: “Layanan ini menggunakan API Badan Pusat Statistik (BPS).”

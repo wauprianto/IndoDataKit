@@ -7,7 +7,7 @@ from .phone import normalize_phone
 from .region import normalize_province, normalize_regency
 from .table import CellError, Report, clean_csv, clean_records
 
-__version__ = "0.1.0"
+__version__ = "0.2.0b1"
 __all__ = [
     "clean", "parse_rupiah", "format_rupiah", "parse_number", "format_number", "parse_percent",
     "parse_date", "format_date", "parse_datetime", "normalize_phone", "normalize_province",

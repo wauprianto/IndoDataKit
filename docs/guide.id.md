@@ -92,7 +92,7 @@ assert frame.loc[0, "provinsi"] == "Jawa Barat"
 print(frame.groupby("provinsi")["nominal"].count())
 ```
 
-Di folder utama repositori, gunakan `python -m pip install ".[pandas]"`. Setelah terbit, gunakan `python -m pip install "indodatakit[pandas]==0.1.0"` dari luar repositori. Saat membaca CSV sendiri, gunakan `pd.read_csv(path, dtype="string", keep_default_na=False)`. Hasil mempertahankan indeks dan kolom lain. Kolom yang dibersihkan bertipe object agar dapat menyimpan desimal dan `None`. Nilai null pandas dihitung sebagai data hilang. DataFrame asal tetap utuh.
+Di folder utama repositori, gunakan `python -m pip install ".[pandas]"`. Untuk Alpha yang sudah terbit, gunakan `python -m pip install "indodatakit[pandas]==0.1.0"` dari luar repositori. Saat membaca CSV sendiri, gunakan `pd.read_csv(path, dtype="string", keep_default_na=False)`. Hasil mempertahankan indeks dan kolom lain. Kolom yang dibersihkan bertipe object agar dapat menyimpan desimal dan `None`. Nilai null pandas dihitung sebagai data hilang. DataFrame asal tetap utuh.
 
 ## 3. Pastikan wilayah sebelum menggabungkan data
 
@@ -140,17 +140,26 @@ Pengurai alamat mengenali singkatan umum dan kemungkinan kode pos lima angka di 
 [Contoh luring](../examples/bps_offline.py) tidak memerlukan kunci. Untuk permintaan langsung, sediakan `BPS_API_KEY` melalui variabel lingkungan atau pengelola rahasia. Dapatkan kunci dari [portal BPS](https://webapi.bps.go.id/developer/). Ikuti [panduan API](https://webapi.bps.go.id/documentation/) dan pilih ID dari hasil layanan.
 
 ```python
-from indodatakit.bps import BPSClient, observations
+from indodatakit.bps import BPSClient, observations, ATTRIBUTION
 
-client = BPSClient(lang="ind", timeout=20)
+client = BPSClient(lang="ind", timeout=20, retries=2, max_retry_wait=10)
 domains = client.domains("prov")
 variables = client.variables(domain="0000", page=1)
 periods = client.periods(145, domain="0000", page=1)
 raw = client.data(variable=145, period=100, domain="0000")
 table = observations(raw)
+print(ATTRIBUTION)
 ```
 
 Contoh memakai ID dalam dokumentasi BPS. Ketersediaan dapat berubah. Gunakan ID periode dari katalog. `iter_variables(max_pages=100)` memeriksa urutan halaman, konsistensi metadata, keunikan ID variabel, dan jumlah total bila tersedia; kegagalan halaman, duplikasi, ketidaksesuaian, atau batas halaman memunculkan kesalahan. Selesaikan seluruh iterasi tanpa error sebelum menganggap katalog lengkap. `periods(..., page=2)` dan `indodatakit bps periods --variable 145 --page 2` memilih halaman periode yang diminta. `observations` mendukung tabel dinamis JSON dengan lima dimensi ID. Fungsi ini mempertahankan ID dan label, mengeluarkan kunci yang ada, dan menolak pemisahan ambigu. Masalah jaringan atau struktur respons memunculkan `BPSError`. Metode akses langsung menghasilkan kamus. Ukuran respons dibatasi 32 MiB dan pengalihan URL dinonaktifkan. Simpan domain, ID, tanggal akses, metadata, dan atribusi sumber dalam analisis.
+
+### Ketahanan dan atribusi (Beta)
+
+Retry bawaan nol; aktifkan maksimal tiga percobaan tambahan untuk kegagalan HTTP atau jaringan sementara. Timeout soket per percobaan 0–120 detik; anggaran total jeda retry 0–60 detik. Jika Retry-After melampaui anggaran, permintaan gagal dan tidak diulang lebih awal. Respons cacat serta kesalahan autentikasi dan TLS tidak diulang. `BPSError.status_code` dan `retryable` menjelaskan kegagalan tanpa mengekspos kredensial. Pengaturan ini bukan batas waktu total atau kuota BPS. Lakukan permintaan sesuai izin dan kuota aplikasi.
+
+`iter_observations(raw)` tidak mengalokasikan seluruh daftar hasil; baris awal mungkin keluar sebelum kunci yang cacat memunculkan error. `observations` tetap menghasilkan daftar lengkap. Untuk CLI, opsi `--timeout`, `--retries`, dan `--max-retry-wait` mengatur kebijakan yang sama; atribusi dicetak pada stderr dan stdout tetap JSON.
+
+Tampilkan atribusi BPS dalam aplikasi yang menggunakan data, gunakan kredensial aplikasi terdaftar sendiri, pertahankan metadata sumber dan dapatkan persetujuan BPS untuk penggunaan WebAPI komersial. Klien dan proyek independen dari BPS. Baca [ketentuan resmi](https://webapi.bps.go.id/developer/).
 
 ## 6. Terminal
 
@@ -163,6 +172,8 @@ indodatakit region 3171 --system bps
 indodatakit region Sukarasa --level village --parent 327301
 indodatakit holidays 2027 --include-leave
 indodatakit dataset provinces
+indodatakit dataset-info crosswalk
+indodatakit audit-regions
 indodatakit audit src/indodatakit/data/sample.csv --schema examples/schema.json
 indodatakit csv src/indodatakit/data/sample.csv cleaned.local.csv --schema examples/schema.json --errors coerce
 ```
