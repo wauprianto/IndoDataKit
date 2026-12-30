@@ -6,6 +6,8 @@
 
 The four administrative CSVs are byte-for-byte copies of the [clean directory at commit 6c3b0fa](https://github.com/prodhokter/dataset-wilayah-indonesia/tree/6c3b0fab94d4600cf33a428753d8df5cbe592b75/clean). The upstream project cites [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah) and Kepmendagri No. 300.2.2-2138/2025. Keep the MIT notices for [Ibnul Habib, 2025](licenses/DATASET-WILAYAH.txt) and [Cahya DSN, 2017–2025](licenses/WILAYAH.txt) when redistributing.
 
+Original notices / Lisensi asli · [dataset](https://github.com/prodhokter/dataset-wilayah-indonesia/blob/6c3b0fab94d4600cf33a428753d8df5cbe592b75/LICENSE) · [wilayah](https://github.com/prodhokter/dataset-wilayah-indonesia/blob/6c3b0fab94d4600cf33a428753d8df5cbe592b75/LICENSE-WILAYAH-UPSTREAM.txt)
+
 Keempat CSV administratif disalin utuh dari versi sumber di atas. Angka berikut menunjukkan isi versi 2025 yang disertakan. Nama dan batas administrasi dapat berubah. Sertakan kedua pemberitahuan lisensi MIT saat mendistribusikan ulang data.
 
 | File / Berkas | Rows / Baris | Kemendagri ID | Parent / Induk |

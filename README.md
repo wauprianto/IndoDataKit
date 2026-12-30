@@ -1,10 +1,10 @@
 # IndoDataKit
 
-[**Bahasa Indonesia**](README.id.md) · **English** · [User guide](docs/guide.en.md) · [Data sources](DATA_SOURCES.md) · [Contribute](CONTRIBUTING.md)
+[**Bahasa Indonesia**](https://github.com/wauprianto/IndoDataKit/blob/main/README.id.md) · **English** · [User guide](https://github.com/wauprianto/IndoDataKit/blob/main/docs/guide.en.md) · [Data sources](https://github.com/wauprianto/IndoDataKit/blob/main/DATA_SOURCES.md) · [Contribute](https://github.com/wauprianto/IndoDataKit/blob/main/CONTRIBUTING.md)
 
 [![Tests](https://github.com/wauprianto/IndoDataKit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wauprianto/IndoDataKit/actions/workflows/ci.yml)
 ![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-326891)
-[![MIT](https://img.shields.io/badge/license-MIT-16826c)](LICENSE)
+[![MIT](https://img.shields.io/badge/license-MIT-16826c)](https://github.com/wauprianto/IndoDataKit/blob/main/LICENSE)
 
 Clean Indonesian survey responses, transaction exports and administrative codes with Python, pandas or a terminal. The core runs offline with the Python standard library. Only the optional BPS Web API client makes network requests.
 
@@ -18,9 +18,21 @@ clean.province("Jabar")            # 'Jawa Barat'
 clean.bps_to_kemendagri("3171")    # '3174'
 ```
 
-## Install from GitHub
+## Installation
 
-Use Python 3.10 or newer. From a terminal with Git installed, run the following commands in a new folder.
+Use Python 3.10 or newer in a virtual environment. **Once 0.1.0 is published**, check [the PyPI listing](https://pypi.org/project/indodatakit/0.1.0/) for the project link to `wauprianto/IndoDataKit` before installing. Until then, use the GitHub instructions below.
+
+```bash
+python -m pip install "indodatakit==0.1.0"
+python -m indodatakit --version
+python -m indodatakit region 3171 --system bps
+```
+
+Expect `indodatakit 0.1.0` and a Jakarta Selatan record with Kemendagri code `3174`. For DataFrames use `python -m pip install "indodatakit[pandas]==0.1.0"`. The core has no third-party runtime dependencies.
+
+### Install from GitHub
+
+For the latest source and examples, start in an empty folder with Git installed.
 
 ```bash
 git clone https://github.com/wauprianto/IndoDataKit.git
@@ -52,7 +64,7 @@ for item in search("Bandung", level="regency"):
 
 ## Try a reproducible CSV audit
 
-The [synthetic sample](src/indodatakit/data/sample.csv) deliberately contains errors. Use the [same schema](examples/schema.json) in both commands.
+Run both commands from the repository root. The [synthetic sample](https://github.com/wauprianto/IndoDataKit/blob/main/src/indodatakit/data/sample.csv) deliberately contains errors. Use the [same schema](https://github.com/wauprianto/IndoDataKit/blob/main/examples/schema.json) in both commands.
 
 ```bash
 indodatakit audit src/indodatakit/data/sample.csv --schema examples/schema.json
@@ -74,11 +86,12 @@ Audit exits with code `1`. Row 4 contains an impossible date, an ambiguous place
 
 ## Where to go next
 
-- Follow the [Python, CLI and pandas guide](docs/guide.en.md) or [Indonesian guide](docs/guide.id.md).
-- Run [a DataFrame analysis](examples/pandas_survey.py) or [decode a synthetic BPS table](examples/bps_offline.py).
-- Check [dataset versions and limitations](DATA_SOURCES.md) before combining reporting years.
-- Read the [change log](CHANGELOG.md), [contributing guide](CONTRIBUTING.md) and [security notes](SECURITY.md).
+- Read the [0.1.0 release notes](https://github.com/wauprianto/IndoDataKit/blob/main/docs/releases/0.1.0.md).
+- Follow the [Python, CLI and pandas guide](https://github.com/wauprianto/IndoDataKit/blob/main/docs/guide.en.md) or [Indonesian guide](https://github.com/wauprianto/IndoDataKit/blob/main/docs/guide.id.md).
+- Run [a DataFrame analysis](https://github.com/wauprianto/IndoDataKit/blob/main/examples/pandas_survey.py) or [decode a synthetic BPS table](https://github.com/wauprianto/IndoDataKit/blob/main/examples/bps_offline.py).
+- Check [dataset versions and limitations](https://github.com/wauprianto/IndoDataKit/blob/main/DATA_SOURCES.md) before combining reporting years.
+- Read the [change log](https://github.com/wauprianto/IndoDataKit/blob/main/CHANGELOG.md), [contributing guide](https://github.com/wauprianto/IndoDataKit/blob/main/CONTRIBUTING.md) and [security notes](https://github.com/wauprianto/IndoDataKit/blob/main/SECURITY.md).
 
 The project is independent of BPS and Kemendagri. Format checks cannot establish identity or ownership. Masks leave some characters visible. Use synthetic data in public issues.
 
-Code is available under the [MIT License](LICENSE). The [data notices](DATA_SOURCES.md) include attribution and separate source terms.
+Code is available under the [MIT License](https://github.com/wauprianto/IndoDataKit/blob/main/LICENSE). The [data notices](https://github.com/wauprianto/IndoDataKit/blob/main/DATA_SOURCES.md) include attribution and separate source terms.

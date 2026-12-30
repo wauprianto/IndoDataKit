@@ -18,9 +18,21 @@ clean.province("Jabar")            # 'Jawa Barat'
 clean.bps_to_kemendagri("3171")    # '3174'
 ```
 
-## Instalasi dari GitHub
+## Instalasi
 
-Gunakan Python 3.10 atau lebih baru. Jika Git sudah terpasang, buka terminal di folder baru dan jalankan perintah berikut.
+Gunakan Python 3.10 atau lebih baru dalam lingkungan virtual. **Setelah 0.1.0 terbit**, periksa apakah [halaman PyPI](https://pypi.org/project/indodatakit/0.1.0/) menautkan proyek `wauprianto/IndoDataKit` sebelum menginstal. Selama paket belum terbit, ikuti petunjuk GitHub di bawah.
+
+```bash
+python -m pip install "indodatakit==0.1.0"
+python -m indodatakit --version
+python -m indodatakit region 3171 --system bps
+```
+
+Hasilnya menampilkan `indodatakit 0.1.0` dan data Jakarta Selatan dengan kode Kemendagri `3174`. Untuk DataFrame gunakan `python -m pip install "indodatakit[pandas]==0.1.0"`. Fitur inti hanya membutuhkan pustaka standar Python.
+
+### Instalasi dari GitHub
+
+Untuk mendapatkan kode sumber terbaru dan contoh, buka terminal di folder kosong dengan Git terpasang.
 
 ```bash
 git clone https://github.com/wauprianto/IndoDataKit.git
@@ -52,7 +64,7 @@ for item in search("Bandung", level="regency"):
 
 ## Coba audit CSV
 
-[Data sintetis](src/indodatakit/data/sample.csv) sengaja memuat beberapa kesalahan. Kedua perintah berikut menggunakan [skema yang sama](examples/schema.json).
+Jalankan kedua perintah dari folder utama repositori. [Data sintetis](src/indodatakit/data/sample.csv) sengaja memuat beberapa kesalahan. Kedua perintah berikut menggunakan [skema yang sama](examples/schema.json).
 
 ```bash
 indodatakit audit src/indodatakit/data/sample.csv --schema examples/schema.json
@@ -74,6 +86,7 @@ Audit menghasilkan kode keluar `1`. Baris data keempat memuat tanggal yang tidak
 
 ## Pelajari lebih lanjut
 
+- Baca [catatan rilis 0.1.0](docs/releases/0.1.0.md).
 - Baca [panduan Python, CLI, dan pandas](docs/guide.id.md) atau [versi Inggris](docs/guide.en.md).
 - Jalankan [contoh analisis DataFrame](examples/pandas_survey.py) atau [contoh penguraian tabel BPS sintetis](examples/bps_offline.py).
 - Periksa [versi dan batasan data](DATA_SOURCES.md) sebelum menggabungkan data dari tahun yang berbeda.

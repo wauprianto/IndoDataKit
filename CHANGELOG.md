@@ -1,6 +1,8 @@
 # Changelog / Catatan perubahan
 
-## 0.1.0 · 2026-12-30
+## 0.1.0
+
+[Release notes / Catatan rilis](docs/releases/0.1.0.md)
 
 ### English
 

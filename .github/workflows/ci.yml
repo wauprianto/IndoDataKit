@@ -52,6 +52,7 @@ jobs:
       - run: python -m pip install build twine
       - run: python -m build
       - run: python -m twine check --strict dist/*
+      - run: python tools/verify_dist.py
       - run: python -m pip install dist/*.whl
       - run: python examples/clean_survey.py
       - run: python examples/bps_offline.py

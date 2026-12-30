@@ -1,0 +1,89 @@
+name: PyPI release
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Verify only, or publish an approved version tag
+        required: true
+        type: choice
+        options: [verify, publish]
+        default: verify
+
+permissions: {}
+
+concurrency:
+  group: pypi-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install build twine
+      - run: python -m build
+      - run: python -m twine check --strict dist/*
+      - name: Check contents and release tag
+        env:
+          MODE: ${{ inputs.mode }}
+        run: |
+          if [[ "$MODE" == publish || "$GITHUB_REF_TYPE" == tag ]]; then
+            [[ "$GITHUB_REF_TYPE" == tag ]] || { echo "Publish requires a tag"; exit 1; }
+            python tools/verify_dist.py --tag "$GITHUB_REF_NAME"
+          else
+            python tools/verify_dist.py
+          fi
+      - name: Test the installed wheel with and without pandas
+        run: |
+          python -m venv "$RUNNER_TEMP/check"
+          source "$RUNNER_TEMP/check/bin/activate"
+          python -m pip install --no-index dist/*.whl
+          python -m unittest discover -s tests -v
+          indodatakit --version
+          python -m indodatakit region 3171 --system bps
+          wheel=(dist/*.whl)
+          python -m pip install "${wheel[0]}[pandas]"
+          python -m pip check
+          python -m unittest discover -s tests -v
+          sha256sum dist/* >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: upload
+        with:
+          name: distributions-${{ github.run_attempt }}
+          path: dist/
+          if-no-files-found: error
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+
+  publish:
+    needs: build
+    if: >-
+      inputs.mode == 'publish' && github.repository == 'wauprianto/IndoDataKit' &&
+      github.ref_type == 'tag' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/project/indodatakit/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact }}
+          merge-multiple: true
+          digest-mismatch: error
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          attestations: true
+          skip-existing: false
