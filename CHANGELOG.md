@@ -1,5 +1,15 @@
 # Changelog / Catatan perubahan
 
+## 0.2.0 — First stable release
+
+- Promote the reviewed RC1 implementation and r2 snapshot without algorithm, dependency or data changes.
+- Finalize version metadata, bilingual installation and migration guidance, and stable release checks.
+- Retain the RC1 GitHub pre-release, Beta 3 on PyPI, and earlier immutable versions. RC1 was not uploaded to PyPI.
+
+Versi stabil pertama mempertahankan implementasi dan snapshot RC1. Metadata, dokumentasi serta pemeriksaan rilis diselaraskan. Versi lama tidak ditimpa.
+
+[Release notes / Catatan rilis](docs/releases/0.2.0.md)
+
 ## 0.2.0rc1 — Release candidate (pre-release)
 
 - Reconcile all 91,599 administrative identifiers and 552 upper-level BPS identifiers with independently reviewed primary documents.
