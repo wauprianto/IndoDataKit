@@ -36,6 +36,21 @@ def parse_number(value: Number) -> Decimal:
     return Decimal(value.replace(".", "").replace(",", "."))
 
 
+def parse_machine_number(value: Number) -> Decimal:
+    """Read an ungrouped, dot-decimal value; never infer locale or scale.
+
+    Text must use fixed-point decimal syntax (no grouping, units, or
+    exponent). This is the canonical numeric format written by clean_csv.
+    Numeric Python values retain the same semantics as parse_number.
+    """
+    if not isinstance(value, str):
+        return _numeric(value)
+    value = value.strip()
+    if not re.fullmatch(r"[+-]?[0-9]+(?:\.[0-9]+)?", value):
+        raise ValueError("Expected an ungrouped machine decimal such as 1234.56")
+    return Decimal(value)
+
+
 def parse_rupiah(value: Number) -> Decimal:
     """Read IDR amounts, including accounting parentheses and local multipliers."""
     if not isinstance(value, str):
@@ -57,7 +72,7 @@ def parse_rupiah(value: Number) -> Decimal:
         # Change the exponent without rounding long input to the global precision.
         parts = number.as_tuple()
         number = Decimal((0, parts.digits, int(parts.exponent) + _SCALE[match["scale"].lower()]))
-        if number.as_tuple().exponent > 0:
+        if int(number.as_tuple().exponent) > 0:
             number = Decimal(int(number))
     return number.copy_negate() if signs == "-" or accounting else number
 

@@ -52,19 +52,60 @@ def measure(n: int) -> dict:
                 "peak_python_bytes": peak, "output_bytes": target.stat().st_size}
 
 
-def main():
+def measure_region(lookups: int) -> dict:
+    # A fresh benchmark process has not loaded the village name index yet.
+    # The cold measurement includes constructing that fixed index exactly once.
+    tracemalloc.start()
+    started = perf_counter()
+    try:
+        first = region.search("Sukarasa", level="village")
+        cold = perf_counter() - started
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+    if not any(record.kemendagri == "3273011001" for record in first):
+        raise AssertionError("Known village is absent from lookup")
+    started = perf_counter()
+    for _ in range(lookups):
+        if region.search("Sukarasa", level="village") != first:
+            raise AssertionError("Warm lookup differs from cold lookup")
+    warm = perf_counter() - started
+    return {"level": "village", "lookup_count": lookups,
+            "matches": len(first), "cold_seconds": round(cold, 4),
+            "cold_peak_python_bytes": peak, "warm_seconds": round(warm, 6),
+            "warm_lookups_per_second": round(lookups / warm, 1)}
+
+
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rows", type=int, nargs="+", default=[10000, 100000])
     parser.add_argument("--max-peak-mib", type=float, default=0,
                         help="Optional maximum Python allocation per measured run")
+    parser.add_argument("--region-lookups", type=int, default=0,
+                        help="Optionally measure cold village index and N warm searches")
+    parser.add_argument("--max-region-peak-mib", type=float, default=0,
+                        help="Optional cold village index Python allocation budget")
     args = parser.parse_args()
     if any(not 1 <= size <= 1_000_000 for size in args.rows):
         parser.error("Use 1–1,000,000 rows")
     if not 0 <= args.max_peak_mib <= 1024:
         parser.error("Use 0–1024 MiB")
+    if not 0 <= args.region_lookups <= 100_000:
+        parser.error("Use 0–100,000 region lookups")
+    if not 0 <= args.max_region_peak_mib <= 1024:
+        parser.error("Use 0–1024 MiB")
+    if args.max_region_peak_mib and not args.region_lookups:
+        parser.error("The region budget requires --region-lookups")
+    cold = measure_region(args.region_lookups) if args.region_lookups else None
     results = [measure(n) for n in args.rows]
-    print(json.dumps({"indodatakit": __version__, "python": platform.python_version(),
-                      "platform": platform.system(), "results": results}, indent=2))
+    output = {"indodatakit": __version__, "python": platform.python_version(),
+              "platform": platform.system(), "results": results}
+    if cold is not None:
+        output["region"] = cold
+    print(json.dumps(output, indent=2))
+    if cold is not None and args.max_region_peak_mib and (
+            cold["cold_peak_python_bytes"] > args.max_region_peak_mib * 1024 ** 2):
+        raise SystemExit("Region index Python allocation budget exceeded")
     if args.max_peak_mib and any(r["peak_python_bytes"] > args.max_peak_mib * 1024 ** 2
                                  for r in results):
         raise SystemExit("Python allocation budget exceeded")

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "indodatakit"
-version = "0.2.0b2"
+version = "0.2.0b3"
 description = "Offline Indonesian data cleaning, regional code mapping and optional BPS Web API tools"
 readme = "README.md"
 authors = [{name = "wauprianto and IndoDataKit contributors"}]
@@ -30,17 +30,25 @@ dependencies = []
 
 [project.urls]
 Homepage = "https://github.com/wauprianto/IndoDataKit"
-Documentation = "https://github.com/wauprianto/IndoDataKit/tree/v0.2.0b2/docs"
+Documentation = "https://github.com/wauprianto/IndoDataKit/tree/v0.2.0b3/docs"
 Repository = "https://github.com/wauprianto/IndoDataKit"
-"Release notes" = "https://github.com/wauprianto/IndoDataKit/blob/v0.2.0b2/docs/releases/0.2.0b2.md"
-Changelog = "https://github.com/wauprianto/IndoDataKit/blob/v0.2.0b2/CHANGELOG.md"
-"Data sources" = "https://github.com/wauprianto/IndoDataKit/blob/v0.2.0b2/DATA_SOURCES.md"
+"Release notes" = "https://github.com/wauprianto/IndoDataKit/blob/v0.2.0b3/docs/releases/0.2.0b3.md"
+Changelog = "https://github.com/wauprianto/IndoDataKit/blob/v0.2.0b3/CHANGELOG.md"
+"Data sources" = "https://github.com/wauprianto/IndoDataKit/blob/v0.2.0b3/DATA_SOURCES.md"
 Issues = "https://github.com/wauprianto/IndoDataKit/issues"
 Security = "https://github.com/wauprianto/IndoDataKit/security/policy"
 
 [project.optional-dependencies]
 pandas = ["pandas>=2.0"]
-dev = ["build>=1.2", "pandas>=2.0", "coverage>=7"]
+dev = [
+    "build==1.3.0",
+    "twine==6.2.0",
+    "pandas>=2.0",
+    "coverage==7.10.6",
+    "hypothesis==6.135.20",
+    "ruff==0.13.0",
+    "mypy==1.18.2",
+]
 
 [project.scripts]
 indodatakit = "indodatakit.cli:main"
@@ -51,3 +59,36 @@ namespaces = false
 
 [tool.setuptools.package-data]
 indodatakit = ["data/*.csv", "py.typed"]
+
+
+[tool.ruff]
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+
+[tool.mypy]
+python_version = "3.10"
+check_untyped_defs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+
+# pandas is an optional dependency without bundled typing information.
+[[tool.mypy.overrides]]
+module = ["pandas", "pandas.*"]
+ignore_missing_imports = true
+
+# Optional NumPy scalars are tested against real pandas/NumPy runtimes.
+# New NumPy stubs can use newer Python syntax than the supported core target.
+[[tool.mypy.overrides]]
+module = ["numpy", "numpy.*"]
+follow_imports = "skip"
+follow_imports_for_stubs = true
+ignore_missing_imports = true
+
+[tool.coverage.run]
+branch = true
+source = ["indodatakit"]
+
+[tool.coverage.report]
+show_missing = true

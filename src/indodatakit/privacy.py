@@ -1,4 +1,4 @@
-"""Display masks for structured columns. Masking is not anonymization."""
+"""Display masks and full redaction for structured columns."""
 
 from .phone import normalize_phone
 from .validation import is_valid_email, is_valid_nik
@@ -20,3 +20,12 @@ def mask_email(value: str) -> str:
         raise ValueError("Invalid email format")
     local, domain = value.split("@")
     return (local[0] if len(local) > 1 else "") + "***@" + domain
+
+
+def redact(value: object) -> str:
+    """Suppress the entire value, leaving no identifying fragments.
+
+    Table cleaners preserve missing cells separately. Redaction of one
+    column does not anonymize remaining columns or the dataset as a whole.
+    """
+    return "[REDACTED]"
