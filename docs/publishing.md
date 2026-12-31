@@ -1,12 +1,12 @@
 # PyPI release checklist / Daftar periksa rilis PyPI
 
-The steps below record the 0.1.0 Alpha release recipe. For the 0.2.0b1 candidate, use the exact version and tag `v0.2.0b1`; review the new protected environment tag rule and obtain separate owner approval before any tag or publication. Run verify mode first.
+[Beta 0.2.0b1](releases/0.2.0b1.md) was published from tag `v0.2.0b1`. The commands below document the earlier [Alpha 0.1.0](releases/0.1.0.md) release. Do not rerun publication for either version.
 
-Use the [0.1.0 notes](releases/0.1.0.md) for release copy. The owner approves the push, tag and publication separately. A tag or a push alone never publishes through this workflow.
+For a new version, review the protected environment tag rule and run `verify` first. The owner approves the push, tag and publication separately. This workflow requires a manual trigger.
 
-Langkah di bawah merupakan prosedur rilis Alpha 0.1.0. Untuk kandidat 0.2.0b1, gunakan versi dan tag tepat `v0.2.0b1`; tinjau aturan tag environment yang dilindungi dan minta persetujuan pemilik terpisah sebelum tag atau publikasi. Jalankan mode verify terlebih dahulu.
+[Beta 0.2.0b1](releases/0.2.0b1.md) telah terbit dari tag `v0.2.0b1`. Perintah di bawah mendokumentasikan rilis terdahulu [Alpha 0.1.0](releases/0.1.0.md). Jangan memublikasikan ulang kedua versi tersebut.
 
-Gunakan [catatan 0.1.0](releases/0.1.0.md) untuk pengumuman rilis. Minta persetujuan pemilik secara terpisah untuk push, tag, dan publikasi. Workflow ini hanya berjalan saat dipicu secara manual.
+Untuk versi baru, tinjau aturan tag pada environment yang dilindungi dan jalankan mode `verify` terlebih dahulu. Minta persetujuan pemilik secara terpisah untuk push, tag, dan publikasi. Workflow ini hanya berjalan saat dipicu secara manual.
 
 ## Trusted Publishing
 
