@@ -1,4 +1,5 @@
 import ast
+from importlib.metadata import metadata, version
 from pathlib import Path
 import re
 import unittest
@@ -26,3 +27,23 @@ class DocumentationTests(unittest.TestCase):
 
     def test_version(self):
         self.assertIn(f'version = "{__version__}"', (ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+
+    def test_release_metadata_and_documentation_match_installed_package(self):
+        self.assertEqual(version("indodatakit"), __version__)
+        self.assertTrue((ROOT / "docs" / "releases" / f"{__version__}.md").is_file())
+        for name in ("README.md", "README.id.md"):
+            readme = (ROOT / name).read_text(encoding="utf-8")
+            self.assertIn(f'indodatakit=={__version__}', readme)
+            self.assertIn(f'indodatakit[pandas]=={__version__}', readme)
+            self.assertIn(f"--branch v{__version__}", readme)
+        # A final-version package must not retain the Beta classifier.
+        if re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", __version__):
+            fields = metadata("indodatakit")
+            classifiers = fields.get_all("Classifier") or []
+            self.assertIn("Development Status :: 5 - Production/Stable", classifiers)
+            self.assertNotIn("Development Status :: 4 - Beta", classifiers)
+            urls = fields.get_all("Project-URL") or []
+            self.assertIn(
+                f"Release notes, https://github.com/wauprianto/IndoDataKit/blob/v{__version__}/docs/releases/{__version__}.md",
+                urls,
+            )
