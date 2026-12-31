@@ -2,8 +2,8 @@
 
 **Bahasa Indonesia** · [English](README.md) · [Panduan](docs/guide.id.md) · [Sumber data](DATA_SOURCES.md) · [Kontribusi](CONTRIBUTING.md)
 
-[![Pengujian](https://github.com/wauprianto/IndoDataKit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wauprianto/IndoDataKit/actions/workflows/ci.yml)
-[![PyPI Beta 0.2.0b1](https://img.shields.io/badge/PyPI-0.2.0b1-blue)](https://pypi.org/project/indodatakit/0.2.0b1/)
+[![Pengujian cabang utama](https://github.com/wauprianto/IndoDataKit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wauprianto/IndoDataKit/actions/workflows/ci.yml)
+[![PyPI Beta 0.2.0b2](https://img.shields.io/badge/PyPI-0.2.0b2-blue)](https://pypi.org/project/indodatakit/0.2.0b2/)
 ![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-326891)
 [![MIT](https://img.shields.io/badge/lisensi-MIT-16826c)](LICENSE)
 
@@ -21,15 +21,15 @@ clean.bps_to_kemendagri("3171")    # '3174'
 
 ## Instalasi
 
-**[Beta 0.2.0b1](https://pypi.org/project/indodatakit/0.2.0b1/)** terbit pada 31 Desember 2026 pukul 06.59 WIB (30 Desember, 23.59 UTC). Gunakan Python 3.10 atau lebih baru dalam lingkungan virtual. Cantumkan nomor versi untuk memilih prarilis ini.
+**[Beta 0.2.0b2](https://pypi.org/project/indodatakit/0.2.0b2/)** memperbarui dokumentasi dan metadata paket dari [Beta 0.2.0b1](https://pypi.org/project/indodatakit/0.2.0b1/) tanpa mengubah mesin pembersihan maupun data bawaan. Versi ini tetap prarilis, bukan versi stabil. Gunakan Python 3.10 atau lebih baru dalam lingkungan virtual dan cantumkan nomor versi secara eksplisit.
 
 ```bash
-python -m pip install "indodatakit==0.2.0b1"
+python -m pip install "indodatakit==0.2.0b2"
 python -m indodatakit --version
 python -m indodatakit region 3171 --system bps
 ```
 
-Hasilnya menampilkan `indodatakit 0.2.0b1` dan data Jakarta Selatan dengan kode Kemendagri `3174`. Fitur inti hanya membutuhkan pustaka standar Python. Untuk DataFrame, jalankan `python -m pip install "indodatakit[pandas]==0.2.0b1"`.
+Hasilnya menampilkan `indodatakit 0.2.0b2` dan data Jakarta Selatan dengan kode Kemendagri `3174`. Fitur inti hanya membutuhkan pustaka standar Python. Untuk DataFrame, jalankan `python -m pip install "indodatakit[pandas]==0.2.0b2"`.
 
 Jika tetap menggunakan [Alpha 0.1.0](https://pypi.org/project/indodatakit/0.1.0/), pilih `python -m pip install "indodatakit==0.1.0"` atau `python -m pip install "indodatakit[pandas]==0.1.0"`. Perintah audit wilayah berikut memerlukan Beta.
 
@@ -42,16 +42,16 @@ python -m indodatakit dataset-info crosswalk
 python -m indodatakit audit-regions
 ```
 
-Perintah pertama menampilkan sumber dan checksum untuk 552 pasangan kode BPS ↔ Kemendagri. Perintah kedua memeriksa 91.599 entri wilayah, kode induk, dan seluruh 552 pasangan. Untuk data bawaan tahun 2025, hasilnya mencakup `"valid": true` dan `"missing_mappings": 0`. Audit ini hanya memeriksa konsistensi internal.
+Perintah pertama menampilkan sumber dan checksum untuk 552 pasangan kode BPS ↔ Kemendagri (khusus provinsi dan kabupaten/kota). Perintah kedua memeriksa 91.599 entri wilayah, kode induk, dan seluruh 552 pasangan. Untuk data bawaan tahun 2025, hasilnya mencakup `"valid": true` dan `"missing_mappings": 0`. Audit ini hanya memeriksa konsistensi internal.
 
-[Uji langsung API BPS](https://github.com/wauprianto/IndoDataKit/actions/runs/52862206235) berhasil menguraikan **70 observasi** dari satu tabel dinamis. Jumlahnya dapat berubah. Lihat rincian uji di [catatan rilis](docs/releases/0.2.0b1.md) dan baca [ketentuan BPS](https://webapi.bps.go.id/developer/) sebelum menggunakan kunci API aplikasi Anda sendiri.
+[Uji langsung API BPS untuk Beta 0.2.0b1](https://github.com/wauprianto/IndoDataKit/actions/runs/52862206235) berhasil menguraikan **70 observasi** dari satu tabel dinamis. Jumlahnya dapat berubah. Lihat rincian uji di [catatan rilis Beta 0.2.0b1](docs/releases/0.2.0b1.md) dan baca [ketentuan BPS](https://webapi.bps.go.id/developer/) sebelum menggunakan kunci API aplikasi Anda sendiri.
 
 ## Jalankan contoh untuk rilis ini
 
-Skrip dan skema contoh memerlukan berkas sumber. Pertahankan instalasi PyPI di atas dan ambil tag yang sesuai melalui Git atau [unduh ZIP](https://github.com/wauprianto/IndoDataKit/archive/refs/tags/v0.2.0b1.zip). Jika memakai ZIP, ekstrak lalu mulai dari `python examples/clean_survey.py` di folder yang memuat `pyproject.toml`.
+Skrip dan skema contoh memerlukan berkas sumber. Pertahankan instalasi PyPI di atas dan ambil tag yang sesuai melalui Git atau [unduh ZIP](https://github.com/wauprianto/IndoDataKit/archive/refs/tags/v0.2.0b2.zip). Jika memakai ZIP, ekstrak lalu mulai dari `python examples/clean_survey.py` di folder yang memuat `pyproject.toml`.
 
 ```bash
-git clone --branch v0.2.0b1 --depth 1 https://github.com/wauprianto/IndoDataKit.git
+git clone --branch v0.2.0b2 --depth 1 https://github.com/wauprianto/IndoDataKit.git
 cd IndoDataKit
 python examples/clean_survey.py
 python examples/region_join_audit.py
@@ -92,7 +92,7 @@ indodatakit csv src/indodatakit/data/sample.csv cleaned.local.csv --schema examp
 
 Audit menghasilkan kode keluar `1`. Baris data keempat memuat tanggal yang tidak ada, wilayah ambigu, dan nominal berupa teks. Persentase di baris ketiga kosong. Perintah kedua menulis CSV baru dengan mengosongkan sel tersebut dan menampilkan rekap per kolom. Secara bawaan, program berhenti pada kesalahan pertama dan menjaga berkas keluaran sebelumnya tetap utuh.
 
-| Fitur | Cakupan Beta 0.2.0b1 |
+| Fitur | Cakupan Beta 0.2.0b2 |
 | --- | --- |
 | Angka lokal | Desimal presisi, rupiah, persen, singkatan besaran, dan format tampilan |
 | Tanggal | Format hari-bulan-tahun, nama bulan, WIB/WITA/WIT, libur nasional 2026–2027 dan opsi cuti bersama |
@@ -105,7 +105,7 @@ Audit menghasilkan kode keluar `1`. Baris data keempat memuat tanggal yang tidak
 
 ## Pelajari lebih lanjut
 
-- Baca catatan rilis [Beta 0.2.0b1](docs/releases/0.2.0b1.md) atau [Alpha 0.1.0](docs/releases/0.1.0.md).
+- Baca catatan rilis [Beta 0.2.0b2](docs/releases/0.2.0b2.md) atau [Alpha 0.1.0](docs/releases/0.1.0.md).
 - Baca [panduan Python, CLI, dan pandas](docs/guide.id.md) atau [versi Inggris](docs/guide.en.md).
 - Jalankan [contoh analisis DataFrame](examples/pandas_survey.py) atau [contoh penguraian tabel BPS sintetis](examples/bps_offline.py).
 - Periksa [versi dan batasan data](DATA_SOURCES.md) sebelum menggabungkan data dari tahun yang berbeda.

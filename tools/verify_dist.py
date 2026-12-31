@@ -25,7 +25,10 @@ def require(ok, message):
 
 
 def metadata(raw, version):
-    fields = BytesParser().parsebytes(raw, headersonly=True)
+    fields = BytesParser().parsebytes(raw)
+    require(fields["Description-Content-Type"] == "text/markdown", "Expected Markdown description")
+    description = fields.get_payload(decode=True).decode("utf-8")
+    require(description == (ROOT / "README.md").read_text(encoding="utf-8"), "Description differs from reviewed README")
     for key, value in {
         "Name": "indodatakit",
         "Version": version,
