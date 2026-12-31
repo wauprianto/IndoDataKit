@@ -4,11 +4,11 @@
 
 ## Administrative names and IDs / Nama dan kode administratif
 
-The four administrative CSVs are byte-for-byte copies of the [clean directory at commit 6c3b0fa](https://github.com/prodhokter/dataset-wilayah-indonesia/tree/6c3b0fab94d4600cf33a428753d8df5cbe592b75/clean). The upstream project cites [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah) and Kepmendagri No. 300.2.2-2138/2025. Keep the MIT notices for [Ibnul Habib, 2025](licenses/DATASET-WILAYAH.txt) and [Cahya DSN, 2017–2025](licenses/WILAYAH.txt) when redistributing.
+The original r1 snapshot contained four administrative CSVs that were byte-for-byte copies of the [clean directory at commit 6c3b0fa](https://github.com/prodhokter/dataset-wilayah-indonesia/tree/6c3b0fab94d4600cf33a428753d8df5cbe592b75/clean). The upstream project cites [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah) and Kepmendagri No. 300.2.2-2138/2025. Keep the MIT notices for [Ibnul Habib, 2025](licenses/DATASET-WILAYAH.txt) and [Cahya DSN, 2017–2025](licenses/WILAYAH.txt) when redistributing.
 
 Original notices / Lisensi asli · [dataset](https://github.com/prodhokter/dataset-wilayah-indonesia/blob/6c3b0fab94d4600cf33a428753d8df5cbe592b75/LICENSE) · [wilayah](https://github.com/prodhokter/dataset-wilayah-indonesia/blob/6c3b0fab94d4600cf33a428753d8df5cbe592b75/LICENSE-WILAYAH-UPSTREAM.txt)
 
-Keempat CSV administratif disalin utuh dari versi sumber di atas. Angka berikut menunjukkan isi versi 2025 yang disertakan. Nama dan batas administrasi dapat berubah. Sertakan kedua pemberitahuan lisensi MIT saat mendistribusikan ulang data.
+Snapshot asli r1 berisi empat CSV administratif yang disalin utuh dari versi sumber di atas. Snapshot r2 mempertahankan tiga CSV tanpa perubahan, dan mengoreksi tepat empat nama desa/kelurahan dengan catatan sumber serta alias historis. Angka berikut menunjukkan isi versi 2025 yang disertakan. Nama dan batas administrasi dapat berubah. Sertakan kedua pemberitahuan lisensi MIT saat mendistribusikan ulang data.
 
 | File / Berkas | Rows / Baris | Kemendagri ID | Parent / Induk |
 | --- | ---: | ---: | --- |
@@ -60,3 +60,10 @@ Beta 0.2.0b1 mempertahankan berkas wilayah tahun 2025 dan seluruh 552 pasangan k
 This release does not update the seven CSV files or assert newer official data. The bundled regional snapshot is still fixed to the published 2025 reference and the 552 project-maintained mappings. Local manifests and snapshot comparison are tools for review, never an automatic assertion of historical transitions or government certification. Refer to [dataset provenance](docs/dataset-provenance.md).
 
 Rilis ini tidak memperbarui tujuh CSV dan tidak mengklaim data resmi yang lebih baru. Snapshot bawaan masih mengacu pada data wilayah tahun 2025 dan 552 pemetaan proyek. Manifest serta perbandingan snapshot luring membantu peninjauan, bukan klaim otomatis perubahan wilayah atau sertifikasi pemerintah. Lihat [provenance dataset](docs/dataset-provenance.md).
+
+
+## RC1 — reviewed derived snapshot / snapshot turunan yang ditinjau
+
+The new snapshot `indodatakit-regions-2025-r2` retains all 91,599 administrative codes and all 552 two-level mapping pairs. Only four village labels change, after comparison with Kepmendagri 300.2.2-2138/2025. The [correction ledger](src/indodatakit/data/village_label_corrections.csv) preserves previous labels, revised labels and source PDF pages. Previous labels are lookup aliases; canonical data uses the revised labels. The original r1 village CSV and five-file manifest can be reconstructed and their original digests verified. See [the independent official-source audit and reconstruction instructions](docs/dataset-provenance.md).
+
+Snapshot r2 mempertahankan seluruh kode administratif dan pasangan pemetaan r1. Hanya empat label nama desa/kelurahan yang dikoreksi berdasarkan dokumen resmi 2025; nama lama tetap dapat dicari sebagai alias. Pemeriksaan header BPS 135/2026 memberikan bukti tambahan untuk 552 kode BPS tingkat provinsi/kabupaten/kota, bukan sertifikasi relasi resmi BPS–Kemendagri atau pembaruan otomatis batas wilayah. Ketentuan lisensi dan atribusi sebelumnya tetap berlaku.

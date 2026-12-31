@@ -16,11 +16,27 @@ import stat
 from typing import Any, TypeGuard
 from urllib.parse import parse_qsl, urlsplit
 
-from .datasets import rows
+from .datasets import (
+    CORRECTIONS_SHA256,
+    R1_VILLAGES_SHA256,
+    R2_VILLAGES_SHA256,
+    _restore_r1_villages,
+    rows,
+)
 from .region import _slug
 
-SNAPSHOT = "indodatakit-regions-2025-r1"
+HISTORICAL_SNAPSHOT = "indodatakit-regions-2025-r1"
+SNAPSHOT = "indodatakit-regions-2025-r2"
 UPSTREAM = "https://github.com/prodhokter/dataset-wilayah-indonesia/tree/6c3b0fab94d4600cf33a428753d8df5cbe592b75/clean"
+KEMENDAGRI_SOURCE = "https://peraturan.bpk.go.id/Details/322942/keputusan-mendagri-no-nomor-30022-2138-tahun"
+KEMENDAGRI_SOURCE_SHA256 = "ac13b5a57358fcec0503429bb06b2d6b4e5572f65fd0162979b87a79863b1de6"
+KEMENDAGRI_AMENDMENT = "https://peraturan.bpk.go.id/Details/322912/keputusan-mendagri-no-30022-2430-tahun-2025"
+BPS_2026_SOURCE = (
+    "https://jdih.bps.go.id/public/dokumen-hukum/eyJpdiI6IlIwSmpPNVhpRm0vZVVDdkl1aHJEd3c9PSIs"
+    "InZhbHVlIjoiQnRWcEtLQUVuZXl3WHlidDFMWlE1QT09IiwibWFjIjoiYjYwMWVlMTYxZWVkZTlhYmQ4Yjg5"
+    "YmI4MjI0ZDNkNjM0NTIzMDE3MzM0YmZmODk1M2E0MGE0MzFiNzllZmIwZCIsInRhZyI6IiJ9"
+)
+BPS_2026_SOURCE_SHA256 = "4617e27e4cbcab19d5470728d5ad129389fbd288cce7f5fc9bd44643203c475c"
 CROSSWALK_SOURCES = (
     "https://sirusa.bps.go.id/metadata/variabel/b3cc6636-8cf9-9c1c-6be4-d37e22fc02f0",
     "https://sirusa.bps.go.id/sirusa/variabel/254eccfd-9d13-c7be-d0ef-1643895fa10e",
@@ -33,7 +49,8 @@ _HASHES = {
     "provinces": "44526346cd05cb64a502336ae81a34ebb782f61f603b0ce051c34c94f58e1fbd",
     "regencies": "b5d59362e312b490cd96aad0236d20cb10684b0af7cabef94cf5b7589cc0a2a8",
     "districts": "7508ac29b2934d4c094b96988d696a03779792ecd221245ae0cf4ff293567868",
-    "villages": "d97b37b85fdc9bf065d21df94628787af8ce8381dd831ed15ab168a441f87184",
+    "villages": R2_VILLAGES_SHA256,
+    "village_label_corrections": CORRECTIONS_SHA256,
     "crosswalk": "b468fd1716e42e116d5e200a6cc7655c475dd3d2bad3aec626598e8ac4c05261",
     "holidays": "ee6b14a70da1dc26ea039c3a93b3a5682ea6094f675242b1f6c9267edef26d68",
 }
@@ -45,28 +62,80 @@ _LEVELS = (
 )
 
 
-def dataset_info(name: str) -> dict[str, Any]:
-    """Describe the pinned snapshot, not the most recent official records."""
+def _check_snapshot(snapshot: str) -> None:
+    if not isinstance(snapshot, str) or snapshot not in (SNAPSHOT, HISTORICAL_SNAPSHOT):
+        raise ValueError("Unknown bundled snapshot")
+
+
+def dataset_info(name: str, *, snapshot: str = SNAPSHOT) -> dict[str, Any]:
+    """Describe the reviewed packaged datasets, not a current official register."""
+    _check_snapshot(snapshot)
     if not isinstance(name, str) or name not in _HASHES:
         raise ValueError("Unknown dataset")
-    result: dict[str, Any] = {"name": name, "sha256": _HASHES[name]}
+    historical = snapshot == HISTORICAL_SNAPSHOT
+    if historical and name == "village_label_corrections":
+        raise ValueError("Corrections belong to snapshot r2 only")
+    digest = R1_VILLAGES_SHA256 if historical and name == "villages" else _HASHES[name]
+    result: dict[str, Any] = {"name": name, "sha256": digest}
     levels = {key: (count, width, parent) for key, count, width, parent in _LEVELS}
     if name in levels:
         count, width, parent = levels[name]
-        result.update(snapshot=SNAPSHOT, vintage="2025", rows=count, code_width=width,
+        result.update(snapshot=snapshot, vintage="2025", rows=count, code_width=width,
                       parent_column=parent, sources=[UPSTREAM], official=False,
                       license_note="See DATA_SOURCES.md and bundled upstream MIT notices.")
+        if not historical:
+            result.update(sources=[UPSTREAM, KEMENDAGRI_SOURCE, KEMENDAGRI_AMENDMENT],
+                          reviewed_source_sha256=KEMENDAGRI_SOURCE_SHA256,
+                          reviewed_on="2026-12-31", code_match_count=count)
+            if name == "villages":
+                result.update(derived_from=HISTORICAL_SNAPSHOT,
+                              original_sha256=R1_VILLAGES_SHA256,
+                              corrected_labels=4, correction_dataset="village_label_corrections",
+                              corrections_sha256=CORRECTIONS_SHA256)
     elif name == "crosswalk":
-        result.update(snapshot=SNAPSHOT, vintage="mixed: SIRUSA classifications and IKK 2024",
+        result.update(snapshot=snapshot, vintage="mixed: SIRUSA classifications and IKK 2024",
                       rows=552, sources=list(CROSSWALK_SOURCES),
                       supported_levels=["province", "regency"], official=False,
                       license_note="Project-maintained; review source terms and BPS attribution.")
+        if not historical:
+            result.update(vintage="mixed: SIRUSA and IKK 2024; BPS 2025 semester II reference review",
+                          sources=[*CROSSWALK_SOURCES, BPS_2026_SOURCE, KEMENDAGRI_SOURCE],
+                          reviewed_source_sha256=BPS_2026_SOURCE_SHA256,
+                          reviewed_on="2026-12-31",
+                          bps_side_code_matches=552, bps_side_label_variants=3)
+    elif name == "village_label_corrections":
+        result.update(snapshot=SNAPSHOT, vintage="2025 label corrections reviewed 2026-12-31",
+                      rows=4, sources=[KEMENDAGRI_SOURCE], official=False,
+                      reviewed_source_sha256=KEMENDAGRI_SOURCE_SHA256,
+                      derived_from=HISTORICAL_SNAPSHOT,
+                      original_sha256=R1_VILLAGES_SHA256,
+                      corrected_sha256=R2_VILLAGES_SHA256,
+                      license_note="Reviewed factual label corrections; see DATA_SOURCES.md.")
     elif name == "holidays":
         result.update(vintage="2026–2027 national calendar snapshot", rows=51,
                       sources=["https://www.kemenkopmk.go.id/"])
     else:
         result.update(vintage="synthetic", rows=4, sources=[])
     return result
+
+
+def snapshot_csv_bytes(name: str, *, snapshot: str = SNAPSHOT) -> bytes:
+    """Return a verified regional CSV for r1 or r2 without writing anything.
+
+    The original r1 villages CSV is recovered byte-for-byte by reversing the
+    four reviewed r2 label edits. Provides exact reproducibility without
+    shipping two copies of the large village table.
+    """
+    _check_snapshot(snapshot)
+    if not isinstance(name, str) or name not in _REGIONAL_NAMES:
+        raise ValueError("Expected a regional snapshot dataset")
+    data = files("indodatakit").joinpath("data")
+    raw = data.joinpath(name + ".csv").read_bytes()
+    if name == "villages" and snapshot == HISTORICAL_SNAPSHOT:
+        raw = _restore_r1_villages(raw, data.joinpath("village_label_corrections.csv").read_bytes())
+    if sha256(raw).hexdigest() != dataset_info(name, snapshot=snapshot)["sha256"]:
+        raise ValueError(f"{name} snapshot checksum mismatch")
+    return raw
 
 
 def _code(value: Any, width: int) -> TypeGuard[str]:
@@ -85,10 +154,26 @@ def audit_regions() -> dict[str, Any]:
         actual = sha256(resources.joinpath(name + ".csv").read_bytes()).hexdigest()
         if actual != _HASHES[name]:
             issues[f"{name}.checksum"] += 1
+    corrections = resources.joinpath("village_label_corrections.csv")
+    historical_verified = False
+    try:
+        correction_bytes = corrections.read_bytes()
+        if sha256(correction_bytes).hexdigest() != CORRECTIONS_SHA256:
+            issues["village_label_corrections.checksum"] += 1
+        else:
+            _restore_r1_villages(resources.joinpath("villages.csv").read_bytes(), correction_bytes)
+            historical_verified = True
+    except (OSError, ValueError, csv.Error):
+        issues["village_label_corrections.historical_reconstruction"] += 1
     expected = {name: count for name, count, _, _ in _LEVELS}
     expected["crosswalk"] = 552
     result = _audit_rows(rows, expected, issues)
-    return {"snapshot": SNAPSHOT, **result, "limitations": _limitations()}
+    return {"snapshot": SNAPSHOT, **result,
+            "village_label_corrections": {"rows": 4, "sha256": CORRECTIONS_SHA256,
+                                          "original_snapshot": HISTORICAL_SNAPSHOT,
+                                          "original_sha256": R1_VILLAGES_SHA256,
+                                          "historical_reconstruction_verified": historical_verified},
+            "limitations": _limitations()}
 
 
 _REGIONAL_NAMES = tuple(level[0] for level in _LEVELS) + ("crosswalk",)
@@ -190,15 +275,16 @@ def _audit_rows(
             "issues": dict(sorted(issues.items()))}
 
 
-def snapshot_manifest() -> dict[str, Any]:
+def snapshot_manifest(*, snapshot: str = SNAPSHOT) -> dict[str, Any]:
     """Return a fresh, versioned manifest for the five bundled regional CSVs.
 
     Expected digests come from reviewed package constants, not from recomputing
     hashes of possibly modified files. Metadata is not official certification.
     """
+    _check_snapshot(snapshot)
     records = {}
     for name in _REGIONAL_NAMES:
-        info = dataset_info(name)
+        info = dataset_info(name, snapshot=snapshot)
         records[name] = {
             "rows": info["rows"],
             "sha256": info["sha256"],
@@ -208,8 +294,9 @@ def snapshot_manifest() -> dict[str, Any]:
         }
     return {
         "schema_version": 1,
-        "snapshot": SNAPSHOT,
-        "vintage": "2025 administrative files; mixed crosswalk sources",
+        "snapshot": snapshot,
+        "vintage": ("2025 administrative files; mixed crosswalk sources" if snapshot == HISTORICAL_SNAPSHOT
+                    else "2025 administrative files with four reviewed label corrections; mixed crosswalk sources"),
         "datasets": records,
     }
 

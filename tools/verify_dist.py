@@ -52,7 +52,7 @@ def main():
     version = project["version"]
     require(project["name"] == "indodatakit", "Unexpected distribution name")
     require(
-        re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:b[1-9][0-9]*)?", version), "Expected a stable or beta version"
+        re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:(?:b|rc)[1-9][0-9]*)?", version), "Expected a stable, beta or release-candidate version"
     )
     if args.tag is not None:
         require(args.tag == f"v{version}", f"Expected tag v{version}")
@@ -107,6 +107,8 @@ def main():
             "tools/verify_data.py",
             "tools/verify_dist.py",
             "tools/benchmark.py",
+            "tools/audit_official_regions.py",
+            "tools/bps_live_smoke.py",
             "examples/region_join_audit.py",
             f"docs/releases/{version}.md",
         ):
