@@ -4,30 +4,39 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "indodatakit"
-version = "0.2.0b1"
-description = "Parse, validate and join Indonesian data in Python, pandas and CSV files"
+version = "0.2.0b2"
+description = "Offline Indonesian data cleaning, regional code mapping and optional BPS Web API tools"
 readme = "README.md"
 authors = [{name = "wauprianto and IndoDataKit contributors"}]
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE", "licenses/*.txt", "DATA_SOURCES.md"]
-keywords = ["indonesia", "rupiah", "bps", "kemendagri", "data-cleaning", "csv"]
+keywords = ["indonesia", "rupiah", "bps", "kemendagri", "data-cleaning", "csv", "pandas", "regional-codes", "data-validation"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Natural Language :: Indonesian",
     "Natural Language :: English",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering :: Information Analysis",
 ]
 dependencies = []
 
 [project.urls]
 Homepage = "https://github.com/wauprianto/IndoDataKit"
-Documentation = "https://github.com/wauprianto/IndoDataKit/tree/main/docs"
-Changelog = "https://github.com/wauprianto/IndoDataKit/blob/main/CHANGELOG.md"
-"Data sources" = "https://github.com/wauprianto/IndoDataKit/blob/main/DATA_SOURCES.md"
+Documentation = "https://github.com/wauprianto/IndoDataKit/tree/v0.2.0b2/docs"
+Repository = "https://github.com/wauprianto/IndoDataKit"
+"Release notes" = "https://github.com/wauprianto/IndoDataKit/blob/v0.2.0b2/docs/releases/0.2.0b2.md"
+Changelog = "https://github.com/wauprianto/IndoDataKit/blob/v0.2.0b2/CHANGELOG.md"
+"Data sources" = "https://github.com/wauprianto/IndoDataKit/blob/v0.2.0b2/DATA_SOURCES.md"
 Issues = "https://github.com/wauprianto/IndoDataKit/issues"
+Security = "https://github.com/wauprianto/IndoDataKit/security/policy"
 
 [project.optional-dependencies]
 pandas = ["pandas>=2.0"]

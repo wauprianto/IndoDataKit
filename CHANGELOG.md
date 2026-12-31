@@ -1,5 +1,15 @@
 # Changelog / Catatan perubahan
 
+## 0.2.0b2 — [Beta](https://pypi.org/project/indodatakit/0.2.0b2/)
+
+- Refresh the PyPI description, explicit Beta installation examples and version-pinned documentation links.
+- Improve package summary, discoverability, Python compatibility classifiers and project links.
+- Preserve all Beta 0.2.0b1 cleaning methods, BPS client behavior, dependencies and reference datasets; this remains a pre-release.
+
+Deskripsi PyPI, petunjuk instalasi Beta, dan tautan dokumentasi diperbarui. Mesin pembersihan, klien BPS, dependensi, dan data acuan tetap sama. Versi ini tetap prarilis.
+
+[Release notes / Catatan rilis](docs/releases/0.2.0b2.md)
+
 ## 0.2.0b1 — [Beta](https://pypi.org/project/indodatakit/0.2.0b1/) · 2026-12-31 (WIB)
 
 - Pinned snapshot metadata, offline regional hierarchy and crosswalk audits, ambiguity counts, and an actual reference-code join case study.

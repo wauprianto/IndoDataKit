@@ -1,11 +1,11 @@
 # IndoDataKit
 
-[**Bahasa Indonesia**](https://github.com/wauprianto/IndoDataKit/blob/main/README.id.md) · **English** · [User guide](https://github.com/wauprianto/IndoDataKit/blob/main/docs/guide.en.md) · [Data sources](https://github.com/wauprianto/IndoDataKit/blob/main/DATA_SOURCES.md) · [Contribute](https://github.com/wauprianto/IndoDataKit/blob/main/CONTRIBUTING.md)
+[**Bahasa Indonesia**](https://github.com/wauprianto/IndoDataKit/blob/v0.2.0b2/README.id.md) · **English** · [User guide](https://github.com/wauprianto/IndoDataKit/blob/v0.2.0b2/docs/guide.en.md) · [Data sources](https://github.com/wauprianto/IndoDataKit/blob/v0.2.0b2/DATA_SOURCES.md) · [Contribute](https://github.com/wauprianto/IndoDataKit/blob/v0.2.0b2/CONTRIBUTING.md)
 
-[![Tests](https://github.com/wauprianto/IndoDataKit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wauprianto/IndoDataKit/actions/workflows/ci.yml)
-[![PyPI Beta 0.2.0b1](https://img.shields.io/badge/PyPI-0.2.0b1-blue)](https://pypi.org/project/indodatakit/0.2.0b1/)
+[![Main branch tests](https://github.com/wauprianto/IndoDataKit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wauprianto/IndoDataKit/actions/workflows/ci.yml)
+[![PyPI Beta 0.2.0b2](https://img.shields.io/badge/PyPI-0.2.0b2-blue)](https://pypi.org/project/indodatakit/0.2.0b2/)
 ![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-326891)
-[![MIT](https://img.shields.io/badge/license-MIT-16826c)](https://github.com/wauprianto/IndoDataKit/blob/main/LICENSE)
+[![MIT](https://img.shields.io/badge/license-MIT-16826c)](https://github.com/wauprianto/IndoDataKit/blob/v0.2.0b2/LICENSE)
 
 Clean Indonesian survey responses, transaction exports and administrative codes with Python, pandas or a terminal. The core runs offline with the Python standard library. Only the optional BPS Web API client makes network requests.
 
@@ -21,15 +21,15 @@ clean.bps_to_kemendagri("3171")    # '3174'
 
 ## Installation
 
-**[Beta 0.2.0b1](https://pypi.org/project/indodatakit/0.2.0b1/)** was published on 31 December 2026 at 06:59 WIB (30 December, 23:59 UTC). Use Python 3.10+ in a virtual environment. Pin the version to select this pre-release.
+**[Beta 0.2.0b2](https://pypi.org/project/indodatakit/0.2.0b2/)** refreshes the package documentation and metadata from [Beta 0.2.0b1](https://pypi.org/project/indodatakit/0.2.0b1/) without changing the cleaning engine or bundled data. It remains a pre-release, not a stable release. Use Python 3.10+ in a virtual environment and pin the exact version.
 
 ```bash
-python -m pip install "indodatakit==0.2.0b1"
+python -m pip install "indodatakit==0.2.0b2"
 python -m indodatakit --version
 python -m indodatakit region 3171 --system bps
 ```
 
-Expect `indodatakit 0.2.0b1` and a Jakarta Selatan record with Kemendagri code `3174`. The core uses only the standard library. For DataFrames, install `python -m pip install "indodatakit[pandas]==0.2.0b1"`.
+Expect `indodatakit 0.2.0b2` and a Jakarta Selatan record with Kemendagri code `3174`. The core uses only the standard library. For DataFrames, install `python -m pip install "indodatakit[pandas]==0.2.0b2"`.
 
 To keep [Alpha 0.1.0](https://pypi.org/project/indodatakit/0.1.0/), use `python -m pip install "indodatakit==0.1.0"` or `python -m pip install "indodatakit[pandas]==0.1.0"` instead. The audit commands below require Beta.
 
@@ -42,16 +42,16 @@ python -m indodatakit dataset-info crosswalk
 python -m indodatakit audit-regions
 ```
 
-The first command reports the sources and checksum for 552 BPS ↔ Kemendagri pairs. The second checks 91,599 regional records, their parent codes and all 552 mappings. Expect `"valid": true` and `"missing_mappings": 0` for the bundled 2025 snapshot. The audit checks internal consistency only.
+The first command reports the sources and checksum for 552 BPS ↔ Kemendagri pairs (province and regency/city level only). The second checks 91,599 regional records, their parent codes and all 552 mappings. Expect `"valid": true` and `"missing_mappings": 0` for the bundled 2025 snapshot. The audit checks internal consistency only.
 
-The [live BPS check](https://github.com/wauprianto/IndoDataKit/actions/runs/52862206235) decoded **70 observations** from one dynamic table. The count can change. See the [release notes](https://github.com/wauprianto/IndoDataKit/blob/main/docs/releases/0.2.0b1.md) for the checks and [BPS terms](https://webapi.bps.go.id/developer/) before using your own registered API key.
+The historical [live BPS check for Beta 0.2.0b1](https://github.com/wauprianto/IndoDataKit/actions/runs/52862206235) decoded **70 observations** from one dynamic table. The count can change. See the [Beta 0.2.0b1 release notes](https://github.com/wauprianto/IndoDataKit/blob/v0.2.0b2/docs/releases/0.2.0b1.md) for the original checks and [BPS terms](https://webapi.bps.go.id/developer/) before using your own registered API key.
 
 ## Run the examples for this release
 
-The scripts and sample schema require the source files. Keep the PyPI installation above and get the matching tag with Git or [download the ZIP](https://github.com/wauprianto/IndoDataKit/archive/refs/tags/v0.2.0b1.zip). If using the ZIP, extract it and start with `python examples/clean_survey.py` in the folder containing `pyproject.toml`.
+The scripts and sample schema require the source files. Keep the PyPI installation above and get the matching tag with Git or [download the ZIP](https://github.com/wauprianto/IndoDataKit/archive/refs/tags/v0.2.0b2.zip). If using the ZIP, extract it and start with `python examples/clean_survey.py` in the folder containing `pyproject.toml`.
 
 ```bash
-git clone --branch v0.2.0b1 --depth 1 https://github.com/wauprianto/IndoDataKit.git
+git clone --branch v0.2.0b2 --depth 1 https://github.com/wauprianto/IndoDataKit.git
 cd IndoDataKit
 python examples/clean_survey.py
 python examples/region_join_audit.py
@@ -83,7 +83,7 @@ for item in search("Bandung", level="regency"):
 
 ## Try a reproducible CSV audit
 
-Run both commands from the repository root. The [synthetic sample](https://github.com/wauprianto/IndoDataKit/blob/main/src/indodatakit/data/sample.csv) deliberately contains errors. Use the [same schema](https://github.com/wauprianto/IndoDataKit/blob/main/examples/schema.json) in both commands.
+Run both commands from the repository root. The [synthetic sample](https://github.com/wauprianto/IndoDataKit/blob/v0.2.0b2/src/indodatakit/data/sample.csv) deliberately contains errors. Use the [same schema](https://github.com/wauprianto/IndoDataKit/blob/v0.2.0b2/examples/schema.json) in both commands.
 
 ```bash
 indodatakit audit src/indodatakit/data/sample.csv --schema examples/schema.json
@@ -92,7 +92,7 @@ indodatakit csv src/indodatakit/data/sample.csv cleaned.local.csv --schema examp
 
 Audit exits with code `1`. Row 4 contains an impossible date, an ambiguous place and a nonnumeric amount. The third row has a missing percentage. The second command writes a new CSV with blanks in these cells and prints counts by column. The default mode stops on the first invalid cell and preserves the previous output.
 
-| Feature | Included in Beta 0.2.0b1 |
+| Feature | Included in Beta 0.2.0b2 |
 | --- | --- |
 | Local numbers | Exact decimals, rupiah, percentages, Indonesian multipliers and display formatting |
 | Dates | Day-first dates, month names, WIB/WITA/WIT, 2026–2027 holidays and optional collective leave |
@@ -105,12 +105,12 @@ Audit exits with code `1`. Row 4 contains an impossible date, an ambiguous place
 
 ## Where to go next
 
-- Read the release notes for [Beta 0.2.0b1](https://github.com/wauprianto/IndoDataKit/blob/main/docs/releases/0.2.0b1.md) or [Alpha 0.1.0](https://github.com/wauprianto/IndoDataKit/blob/main/docs/releases/0.1.0.md).
-- Follow the [Python, CLI and pandas guide](https://github.com/wauprianto/IndoDataKit/blob/main/docs/guide.en.md) or [Indonesian guide](https://github.com/wauprianto/IndoDataKit/blob/main/docs/guide.id.md).
-- Run [a DataFrame analysis](https://github.com/wauprianto/IndoDataKit/blob/main/examples/pandas_survey.py) or [decode a synthetic BPS table](https://github.com/wauprianto/IndoDataKit/blob/main/examples/bps_offline.py).
-- Check [dataset versions and limitations](https://github.com/wauprianto/IndoDataKit/blob/main/DATA_SOURCES.md) before combining reporting years.
-- Read the [change log](https://github.com/wauprianto/IndoDataKit/blob/main/CHANGELOG.md), [contributing guide](https://github.com/wauprianto/IndoDataKit/blob/main/CONTRIBUTING.md) and [security notes](https://github.com/wauprianto/IndoDataKit/blob/main/SECURITY.md).
+- Read the release notes for [Beta 0.2.0b2](https://github.com/wauprianto/IndoDataKit/blob/v0.2.0b2/docs/releases/0.2.0b2.md) or [Alpha 0.1.0](https://github.com/wauprianto/IndoDataKit/blob/v0.2.0b2/docs/releases/0.1.0.md).
+- Follow the [Python, CLI and pandas guide](https://github.com/wauprianto/IndoDataKit/blob/v0.2.0b2/docs/guide.en.md) or [Indonesian guide](https://github.com/wauprianto/IndoDataKit/blob/v0.2.0b2/docs/guide.id.md).
+- Run [a DataFrame analysis](https://github.com/wauprianto/IndoDataKit/blob/v0.2.0b2/examples/pandas_survey.py) or [decode a synthetic BPS table](https://github.com/wauprianto/IndoDataKit/blob/v0.2.0b2/examples/bps_offline.py).
+- Check [dataset versions and limitations](https://github.com/wauprianto/IndoDataKit/blob/v0.2.0b2/DATA_SOURCES.md) before combining reporting years.
+- Read the [change log](https://github.com/wauprianto/IndoDataKit/blob/v0.2.0b2/CHANGELOG.md), [contributing guide](https://github.com/wauprianto/IndoDataKit/blob/v0.2.0b2/CONTRIBUTING.md) and [security notes](https://github.com/wauprianto/IndoDataKit/blob/v0.2.0b2/SECURITY.md).
 
 The project is independent of BPS and Kemendagri. Format checks cannot establish identity or ownership. Masks leave some characters visible. Use synthetic data in public issues.
 
-Code is available under the [MIT License](https://github.com/wauprianto/IndoDataKit/blob/main/LICENSE). The [data notices](https://github.com/wauprianto/IndoDataKit/blob/main/DATA_SOURCES.md) include attribution and separate source terms.
+Code is available under the [MIT License](https://github.com/wauprianto/IndoDataKit/blob/v0.2.0b2/LICENSE). The [data notices](https://github.com/wauprianto/IndoDataKit/blob/v0.2.0b2/DATA_SOURCES.md) include attribution and separate source terms.
