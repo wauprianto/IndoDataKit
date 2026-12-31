@@ -92,7 +92,9 @@ assert frame.loc[0, "provinsi"] == "Jawa Barat"
 print(frame.groupby("provinsi")["nominal"].count())
 ```
 
-From the repository root, use `python -m pip install ".[pandas]"`. For the published Alpha, use `python -m pip install "indodatakit[pandas]==0.1.0"` outside the repository. For your CSV, choose `pd.read_csv(path, dtype="string", keep_default_na=False)`. The result preserves the index and untouched columns. Selected columns use object dtype to keep decimals and `None`. pandas nulls count as missing. The original frame is unchanged.
+For the Beta examples, run `python -m pip install "indodatakit[pandas]==0.2.0b1"`. To stay on Alpha, use `python -m pip install "indodatakit[pandas]==0.1.0"`. For a local source build, run `python -m pip install ".[pandas]"` from the repository root.
+
+For your CSV, choose `pd.read_csv(path, dtype="string", keep_default_na=False)`. The result preserves the index and untouched columns. Selected columns use object dtype to keep decimals and `None`. pandas nulls count as missing. The original frame is unchanged.
 
 ## 3. Resolve a place before joining
 

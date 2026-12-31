@@ -1,11 +1,13 @@
 # Changelog / Catatan perubahan
 
-## 0.2.0b1 — Beta candidate / Kandidat Beta
+## 0.2.0b1 — [Beta](https://pypi.org/project/indodatakit/0.2.0b1/) · 2026-12-31 (WIB)
 
 - Pinned snapshot metadata, offline regional hierarchy and crosswalk audits, ambiguity counts, and an actual reference-code join case study.
 - Opt-in bounded BPS retries, Retry-After budget, safe status metadata, strict JSON parsing and streaming observation decoding.
 - Cached region child lookups, synthetic CSV benchmark and bilingual usage guidance.
-- Versioned beta packaging; no changes to bundled reference CSVs or previously published 0.1.0.
+- Published the wheel and sdist on PyPI. The bundled reference CSVs are unchanged. Alpha 0.1.0 remains available.
+
+Wheel dan arsip sumber (sdist) Beta telah terbit di PyPI. Berkas CSV acuan tetap sama dan Alpha 0.1.0 tetap tersedia.
 
 [Release notes / Catatan rilis](docs/releases/0.2.0b1.md)
 
