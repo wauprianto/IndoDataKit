@@ -24,6 +24,8 @@ def normalize_yes_no(value: str | bool | int) -> bool:
         return value
     if isinstance(value, int) and value in (0, 1):
         return bool(value)
+    if not isinstance(value, str):
+        raise ValueError("Unknown binary answer")
     answer = clean_text(value, lowercase=True)
     if answer in {"ya", "iya", "y", "yes", "true", "benar", "1"}:
         return True

@@ -1,5 +1,17 @@
 # Changelog / Catatan perubahan
 
+## 0.2.0b3 — Reliability hardening (pre-release)
+
+- Preserve valid nullable pandas scalar values and distinguish invalid cells from missing values.
+- Add explicit numeric interchange formats, fail-closed invalid-cell limits, and privacy-conscious CSV export options.
+- Add optional precision/provenance and guarded pagination for the BPS client.
+- Add offline snapshot manifests, validation and comparison; bundled reference CSVs remain unchanged.
+- Extend quality gates, regression/property tests, performance benchmarks and release artifacts.
+
+Memperkuat integritas pandas dan CSV, privasi, klien BPS, provenance snapshot, serta pengujian. Data acuan bawaan tidak diubah. Ini prarilis, bukan klaim stable atau pembaruan data resmi.
+
+[Release notes / Catatan rilis](docs/releases/0.2.0b3.md)
+
 ## 0.2.0b2 — [Beta](https://pypi.org/project/indodatakit/0.2.0b2/)
 
 - Refresh the PyPI description, explicit Beta installation examples and version-pinned documentation links.

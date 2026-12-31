@@ -54,3 +54,9 @@ Run `python tools/verify_data.py` to check the bundled files against the recorde
 Beta 0.2.0b1 retains the 2025 administrative files and all 552 mapping pairs from 0.1.0 unchanged. `indodatakit dataset-info crosswalk` exposes pinned sources and the mixed vintage; `indodatakit audit-regions` checks local digests, unique codes, hierarchy, complete supported mappings and ambiguous names. No official updated boundaries are asserted. See the [reproducible attribution and audit study](docs/releases/0.2.0b1.md).
 
 Beta 0.2.0b1 mempertahankan berkas wilayah tahun 2025 dan seluruh 552 pasangan kode dari versi 0.1.0. Audit hanya memeriksa konsistensi internal. Penggunaan data API tetap mengikuti [ketentuan resmi BPS](https://webapi.bps.go.id/developer/). Kredensial hanya untuk aplikasi terdaftar; penggunaan komersial memerlukan persetujuan BPS sesuai ketentuan. Atribusi yang diwajibkan: “Layanan ini menggunakan API Badan Pusat Statistik (BPS).”
+
+## Beta 0.2.0b3 — snapshot lifecycle / siklus snapshot
+
+This release does not update the seven CSV files or assert newer official data. The bundled regional snapshot is still fixed to the published 2025 reference and the 552 project-maintained mappings. Local manifests and snapshot comparison are tools for review, never an automatic assertion of historical transitions or government certification. Refer to [dataset provenance](docs/dataset-provenance.md).
+
+Rilis ini tidak memperbarui tujuh CSV dan tidak mengklaim data resmi yang lebih baru. Snapshot bawaan masih mengacu pada data wilayah tahun 2025 dan 552 pemetaan proyek. Manifest serta perbandingan snapshot luring membantu peninjauan, bukan klaim otomatis perubahan wilayah atau sertifikasi pemerintah. Lihat [provenance dataset](docs/dataset-provenance.md).

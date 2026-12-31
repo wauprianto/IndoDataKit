@@ -18,9 +18,9 @@ def normalize_phone(value: str, *, mobile_only: bool = False) -> str:
         raise ValueError("Expected prefix 0, 62 or +62")
     national = m[1]
     if national.startswith("8"):
-        valid = re.fullmatch(r"8[1-9][0-9]{7,10}", national)
+        valid = re.fullmatch(r"8[1-9][0-9]{7,10}", national) is not None
     else:
-        valid = not mobile_only and re.fullmatch(r"[2-79][0-9]{7,10}", national)
+        valid = not mobile_only and re.fullmatch(r"[2-79][0-9]{7,10}", national) is not None
     if not valid:
         raise ValueError("Unsupported Indonesian phone format or length")
     return "+62" + national

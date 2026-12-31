@@ -29,7 +29,7 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.12"
-      - run: python -m pip install build twine
+      - run: python -m pip install build==1.3.0 twine==6.2.0
       - run: python -m build
       - run: python -m twine check --strict dist/*
       - name: Check contents and release tag
@@ -48,18 +48,29 @@ jobs:
           source "$RUNNER_TEMP/check/bin/activate"
           python -m pip install --no-index dist/*.whl
           python -m unittest discover -s tests -v
+          mkdir -p "$RUNNER_TEMP/sbom"
+          wheel=(dist/*.whl)
+          python tools/runtime_sbom.py --wheel "${wheel[0]}" --profile core --output "$RUNNER_TEMP/sbom/core.cdx.json"
           indodatakit --version
           python -m indodatakit region 3171 --system bps
-          wheel=(dist/*.whl)
           python -m pip install "${wheel[0]}[pandas]"
           python -m pip check
           python -m unittest discover -s tests -v
-          sha256sum dist/* >> "$GITHUB_STEP_SUMMARY"
+          python tools/runtime_sbom.py --wheel "${wheel[0]}" --profile pandas --output "$RUNNER_TEMP/sbom/pandas.cdx.json"
+          python tools/runtime_sbom.py --wheel "${wheel[0]}" --profile pandas --output "$RUNNER_TEMP/sbom/pandas.check.json"
+          cmp "$RUNNER_TEMP/sbom/pandas.cdx.json" "$RUNNER_TEMP/sbom/pandas.check.json"
+          rm "$RUNNER_TEMP/sbom/pandas.check.json"
+          sha256sum dist/* "$RUNNER_TEMP"/sbom/*.cdx.json >> "$GITHUB_STEP_SUMMARY"
       - name: Audit the tested wheel's optional runtime dependencies
         run: |
           python -m pip install pip-audit==2.10.1
           "$RUNNER_TEMP/check/bin/python" -m pip freeze --exclude indodatakit > "$RUNNER_TEMP/runtime-requirements.txt"
           python -m pip_audit --disable-pip --no-deps -r "$RUNNER_TEMP/runtime-requirements.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: runtime-sbom-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/sbom/*.cdx.json
+          if-no-files-found: error
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         id: upload
         with:

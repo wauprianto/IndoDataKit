@@ -27,6 +27,7 @@ Call `clean.date(value)` or use the same rule name in a JSON schema. Standalone 
 | `mask_email` | `demo@example.invalid` | `d***@example.invalid` |
 | `mask_phone` | `0812-3456-7890` | `+62*******7890` |
 | `mask_nik` | `9999992902000001` | `************0001` |
+| `redact` | `demo@example.invalid` | `[REDACTED]` |
 
 ### Decimals and dates
 
@@ -92,9 +93,30 @@ assert frame.loc[0, "provinsi"] == "Jawa Barat"
 print(frame.groupby("provinsi")["nominal"].count())
 ```
 
-For the Beta examples, run `python -m pip install "indodatakit[pandas]==0.2.0b2"`. To stay on Alpha, use `python -m pip install "indodatakit[pandas]==0.1.0"`. For a local source build, run `python -m pip install ".[pandas]"` from the repository root.
+For the Beta examples, run `python -m pip install "indodatakit[pandas]==0.2.0b3"`. To stay on Alpha, use `python -m pip install "indodatakit[pandas]==0.1.0"`. For a local source build, run `python -m pip install ".[pandas]"` from the repository root.
 
 For your CSV, choose `pd.read_csv(path, dtype="string", keep_default_na=False)`. The result preserves the index and untouched columns. Selected columns use object dtype to keep decimals and `None`. pandas nulls count as missing. The original frame is unchanged.
+
+### Explicit format and guarded output
+
+Numeric rules can use `input_number_format="machine"` for signed fixed-point decimal text with a dot and no grouping, sign suffix, currency unit, exponent or percent sign. Machine percentages are already fractional values. The Indonesian default accepts the existing local notation and a percent sign where required. For CSV, `output_number_format="indonesian"` restores comma decimals and adds the percent sign for percentages; machine output remains the default. Do not rerun other transforms (including regional code conversion and masks) on already transformed fields without checking the schema.
+
+`max_invalid` is a bound on invalid **cells**, not rows; if exceeded, it raises InvalidThresholdError, carries the report and does not commit CSV output. Missing cells remain distinct. The CLI prints the report and exits 1 for this threshold. `columns` is an explicit ordered export allowlist, but the full selected schema is still validated before output. `redact` replaces nonmissing cell contents with a constant and leaves missing values missing. Full redaction of selected fields does not anonymize a dataset by itself. `spreadsheet_safe=True` remains opt-in and is not a complete spreadsheet security boundary.
+
+```python
+from indodatakit import clean_records
+
+result, report = clean_records(
+    [{"amount": "1.234", "fraction": "0.125", "contact": "demo@example.invalid"}],
+    {"amount": "number", "fraction": "percent", "contact": "redact"},
+    input_number_format="machine",
+    errors="coerce",
+    max_invalid=0,
+)
+assert str(result[0]["amount"]) == "1.234"
+assert str(result[0]["fraction"]) == "0.125"
+assert result[0]["contact"] == "[REDACTED]"
+```
 
 ## 3. Resolve a place before joining
 
@@ -113,6 +135,10 @@ assert len(search("Bandung", level="regency", partial=True)) == 3
 Levels are `province`, `regency` (including cities), `district` and `village` (including urban wards). `children()` lists provinces. The optional `parent` accepts any ancestor record. `resolve` requires a unique match. Catch `AmbiguousRegionError` and inspect `.candidates` if needed. Partial search is for discovery only. Records expose `name`, `level`, `kemendagri`, `bps` and `parent_id`. The parent ID always uses Kemendagri. Only the first two levels have BPS IDs. Missing conversions raise an error.
 
 `datasets.rows(name)` streams string dictionaries and `datasets.load(name)` returns a list. Choose `provinces`, `regencies`, `districts`, `villages`, `crosswalk`, `holidays` or `sample`. The index is built on the first search at each level. For a single pass over villages use `rows` to save memory.
+
+### Versioned reference snapshots
+
+Run `indodatakit snapshot-manifest` to obtain the bundled manifest. A local snapshot directory has its own manifest.json and five regional CSVs. `validate-snapshot` checks local hashes and structural relationships before `diff-snapshots` compares two validated snapshots. Transitions across code changes require explicit reviewed evidence; there is no automatic historical inference. See [dataset provenance](dataset-provenance.md).
 
 ## 4. Calendar, addresses and validation
 
@@ -163,6 +189,20 @@ Retries default to zero; opt in to at most three extra attempts for transient HT
 
 Display the BPS attribution in applications using these data, use the registered application's own credential, preserve source metadata, and obtain BPS permission if using the WebAPI commercially. The client and project are independent of BPS. See the [official terms](https://webapi.bps.go.id/developer/).
 
+### Precise values, complete catalogs and provenance (Beta b3)
+
+Set `number_mode="decimal"` on BPSClient for exact JSON fractions/exponents represented by Decimal in Python; default float remains compatible. Integers and strings are preserved. `observations(payload, typed=True)` validates finite numeric, text or null values and text/null labels, and returns `value_kind`. Do not interpret dash, blank or numeric-looking text as a missing value or number without the indicator's actual metadata. CLI Decimal values serialize as strings to avoid losing precision.
+
+`iter_domains`, `iter_variables`, and `iter_periods` check page order, declared counts and totals, duplicate IDs, page and item budgets. Complete iteration is required before treating a catalog as validated. Use bounded calls consistent with the BPS terms. The following commands require a registered application key, and the sample IDs are only examples. They should not be run solely to test local functionality.
+
+```bash
+indodatakit bps periods --variable 145 --all-pages --max-pages 10 --max-items 1000
+indodatakit bps data --variable 145 --period 100 --number-mode decimal --with-metadata
+indodatakit bps data --variable 145 --period 100 --number-mode decimal --with-metadata --typed-observations
+```
+
+Use `data_with_metadata` to retain the original decoded payload and separate credential-free provenance (source, IDs, language, timestamp, number mode, response byte SHA-256 and attribution). The digest is for received bytes, not re-serialized JSON. With both CLI flags the output contains provenance and typed observations only; keep raw payload/metadata separately for reproducibility. Live validation depends on the registered service and its quotas; these Beta changes are exercised using synthetic offline fixtures.
+
 ## 6. Command line
 
 ```bash
@@ -180,4 +220,4 @@ indodatakit audit src/indodatakit/data/sample.csv --schema examples/schema.json
 indodatakit csv src/indodatakit/data/sample.csv cleaned.local.csv --schema examples/schema.json --errors coerce
 ```
 
-`python -m indodatakit` works as an alternative launcher. Omit the final value of `clean` to read one line from stdin. Use `--delimiter tab` for TSV. `dataset` writes JSON Lines. `region` and `holidays` write JSON arrays. `bps variables --domain 0000` requires the environment key. Exit codes are `0` for success, `1` for audit findings or an empty name search, and `2` for a processing error. A successful coerce export exits `0` even if invalid cells were cleared.
+`python -m indodatakit` works as an alternative launcher. Omit the final value of `clean` to read one line from stdin. Use `--delimiter tab` for TSV. `dataset` writes JSON Lines. `region` and `holidays` write JSON arrays. `bps variables --domain 0000` requires the environment key. Exit codes are `0` for success, `1` for audit findings or an empty name search, and `2` for a processing error. A successful coerce export exits `0` even if invalid cells were cleared, unless the optional invalid-cell budget is exceeded (exit `1`, no output committed).

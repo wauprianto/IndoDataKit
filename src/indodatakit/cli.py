@@ -7,7 +7,7 @@ import sys
 from typing import Any
 
 from . import __version__, bps, clean, datasets, holidays, reference, region
-from .table import clean_csv
+from .table import InvalidThresholdError, clean_csv
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -28,6 +28,11 @@ def _parser() -> argparse.ArgumentParser:
             p.add_argument("--spreadsheet-safe", action="store_true",
                            help="Prefix formula-like text cells and headers with an apostrophe")
             p.add_argument("--errors", choices=["raise", "coerce"], default="raise")
+            p.add_argument("--output-number-format", choices=["machine", "indonesian"], default="machine")
+            p.add_argument("--columns", nargs="+", metavar="COLUMN",
+                           help="Export only these columns, in the supplied order")
+        p.add_argument("--input-number-format", choices=["indonesian", "machine"], default="indonesian")
+        p.add_argument("--max-invalid", type=int, help="Reject a result above this invalid-cell budget")
         p.add_argument("--schema", required=True, help="JSON file with a column-to-rule mapping")
         p.add_argument("--delimiter", choices=[",", ";", "|", "tab"], default=",")
 
@@ -49,6 +54,13 @@ def _parser() -> argparse.ArgumentParser:
     p = sub.add_parser("dataset-info", help="Inspect pinned dataset provenance / Lihat sumber data")
     p.add_argument("name", choices=datasets.NAMES)
     sub.add_parser("audit-regions", help="Audit bundled regional codes and crosswalk / Audit wilayah")
+    sub.add_parser("snapshot-manifest", help="Describe the bundled regional snapshot")
+    p = sub.add_parser("validate-snapshot", help="Validate a local regional snapshot directory")
+    p.add_argument("directory")
+    p = sub.add_parser("diff-snapshots", help="Compare two validated local regional snapshots")
+    p.add_argument("old")
+    p.add_argument("new")
+    p.add_argument("--transitions", help="Optional reviewed JSON transitions, never inferred")
 
     p = sub.add_parser("bps", help="Query BPS using BPS_API_KEY / Akses BPS")
     p.add_argument("model", choices=["domains", "variables", "periods", "data"])
@@ -60,6 +72,14 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--timeout", type=float, default=20)
     p.add_argument("--retries", type=int, default=0)
     p.add_argument("--max-retry-wait", type=float, default=10)
+    p.add_argument("--number-mode", choices=["float", "decimal"], default="float",
+                   help="Decimal mode retains exact fractions as JSON strings")
+    p.add_argument("--kind", choices=["all", "prov", "kab"])
+    p.add_argument("--all-pages", action="store_true", help="Validate and emit the complete catalog")
+    p.add_argument("--max-pages", type=int)
+    p.add_argument("--max-items", type=int)
+    p.add_argument("--with-metadata", action="store_true", help="Include data retrieval provenance")
+    p.add_argument("--typed-observations", action="store_true", help="Decode and validate observations")
     return parser
 
 
@@ -87,7 +107,11 @@ def main(argv: list[str] | None = None) -> int:
                                errors="coerce" if audit else args.errors,
                                delimiter="\t" if args.delimiter == "tab" else args.delimiter,
                                overwrite=not audit and args.overwrite,
-                               spreadsheet_safe=not audit and args.spreadsheet_safe)
+                               spreadsheet_safe=not audit and args.spreadsheet_safe,
+                               input_number_format=args.input_number_format,
+                               output_number_format="machine" if audit else args.output_number_format,
+                               max_invalid=args.max_invalid,
+                               columns=None if audit else args.columns)
             _output(report.as_dict())
             if audit and report.invalid:
                 return 1
@@ -110,23 +134,71 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "dataset-info":
             _output(reference.dataset_info(args.name))
         elif args.command == "audit-regions":
-            report = reference.audit_regions()
-            _output(report)
-            return 0 if report["valid"] else 1
+            region_report = reference.audit_regions()
+            _output(region_report)
+            return 0 if region_report["valid"] else 1
+        elif args.command == "snapshot-manifest":
+            _output(reference.snapshot_manifest())
+        elif args.command == "validate-snapshot":
+            snapshot_report = reference.validate_snapshot(args.directory)
+            _output(snapshot_report)
+            return 0 if snapshot_report["valid"] else 1
+        elif args.command == "diff-snapshots":
+            transitions = ()
+            if args.transitions:
+                with open(args.transitions, encoding="utf-8-sig") as stream:
+                    transitions = json.load(stream, object_pairs_hook=_unique)
+            _output(reference.diff_snapshots(args.old, args.new, transitions=transitions))
         elif args.command == "bps":
             if args.model == "data" and args.page != 1:
                 raise ValueError("--page is not supported by the BPS data endpoint")
+            if args.kind is not None and args.model != "domains":
+                raise ValueError("--kind applies only to domains")
+            if args.all_pages and (args.model == "data" or args.page != 1):
+                raise ValueError("--all-pages is for catalogs starting at page 1")
+            if not args.all_pages and (args.max_pages is not None or args.max_items is not None):
+                raise ValueError("--max-pages and --max-items require --all-pages")
+            if args.model != "data" and (args.with_metadata or args.typed_observations):
+                raise ValueError("--with-metadata and --typed-observations apply only to data")
             client = bps.BPSClient(lang=args.lang, timeout=args.timeout, retries=args.retries,
-                                   max_retry_wait=args.max_retry_wait)
-            if args.model == "domains":
-                _output(client.domains(page=args.page))
+                                   max_retry_wait=args.max_retry_wait, number_mode=args.number_mode)
+            if args.all_pages:
+                max_pages = 100 if args.max_pages is None else args.max_pages
+                max_items = 100000 if args.max_items is None else args.max_items
+                if args.model == "domains":
+                    rows = client.iter_domains(args.kind or "prov", max_pages=max_pages,
+                                               max_items=max_items)
+                elif args.model == "variables":
+                    rows = client.iter_variables(args.domain, max_pages=max_pages, max_items=max_items)
+                else:
+                    rows = client.iter_periods(args.variable, domain=args.domain, max_pages=max_pages,
+                                               max_items=max_items)
+                # Materialize only within the explicit bounds; no partial output on failure.
+                _output(list(rows))
+            elif args.model == "domains":
+                if args.kind is None:
+                    _output(client.domains(page=args.page))
+                else:
+                    _output(client.domains(args.kind, page=args.page))
             elif args.model == "variables":
                 _output(client.variables(args.domain, page=args.page))
             elif args.model == "periods":
                 _output(client.periods(args.variable, domain=args.domain, page=args.page))
             else:
-                _output(client.data(args.variable, args.period, domain=args.domain))
+                if args.with_metadata:
+                    response = client.data_with_metadata(args.variable, args.period, domain=args.domain)
+                    if args.typed_observations:
+                        response = {"provenance": response["provenance"],
+                                    "observations": bps.observations(response["payload"], typed=True)}
+                    _output(response)
+                else:
+                    payload = client.data(args.variable, args.period, domain=args.domain)
+                    _output(bps.observations(payload, typed=True) if args.typed_observations else payload)
             print(bps.ATTRIBUTION, file=sys.stderr)
+    except InvalidThresholdError as exc:
+        _output(exc.report.as_dict())
+        print(f"indodatakit: {exc}", file=sys.stderr)
+        return 1
     except (OSError, ValueError, bps.BPSError) as exc:
         print(f"indodatakit: {exc}", file=sys.stderr)
         return 2

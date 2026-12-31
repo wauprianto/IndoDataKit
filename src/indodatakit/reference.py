@@ -3,12 +3,21 @@
 from __future__ import annotations
 
 from collections import Counter
+from collections.abc import Callable, Iterable, Mapping
+import csv
 from hashlib import sha256
 from importlib.resources import files
+import io
+import json
+import os
+from pathlib import Path
 import re
-from typing import Any
+import stat
+from typing import Any, TypeGuard
+from urllib.parse import parse_qsl, urlsplit
 
 from .datasets import rows
+from .region import _slug
 
 SNAPSHOT = "indodatakit-regions-2025-r1"
 UPSTREAM = "https://github.com/prodhokter/dataset-wilayah-indonesia/tree/6c3b0fab94d4600cf33a428753d8df5cbe592b75/clean"
@@ -45,11 +54,13 @@ def dataset_info(name: str) -> dict[str, Any]:
     if name in levels:
         count, width, parent = levels[name]
         result.update(snapshot=SNAPSHOT, vintage="2025", rows=count, code_width=width,
-                      parent_column=parent, sources=[UPSTREAM])
+                      parent_column=parent, sources=[UPSTREAM], official=False,
+                      license_note="See DATA_SOURCES.md and bundled upstream MIT notices.")
     elif name == "crosswalk":
         result.update(snapshot=SNAPSHOT, vintage="mixed: SIRUSA classifications and IKK 2024",
                       rows=552, sources=list(CROSSWALK_SOURCES),
-                      supported_levels=["province", "regency"], official=False)
+                      supported_levels=["province", "regency"], official=False,
+                      license_note="Project-maintained; review source terms and BPS attribution.")
     elif name == "holidays":
         result.update(vintage="2026–2027 national calendar snapshot", rows=51,
                       sources=["https://www.kemenkopmk.go.id/"])
@@ -58,32 +69,62 @@ def dataset_info(name: str) -> dict[str, Any]:
     return result
 
 
-def _code(value: Any, width: int) -> bool:
+def _code(value: Any, width: int) -> TypeGuard[str]:
     return isinstance(value, str) and bool(re.fullmatch(rf"[0-9]{{{width}}}", value))
 
 
 def audit_regions() -> dict[str, Any]:
     """Verify bytes, counts, hierarchy and complete two-level crosswalk.
 
-    Homonymous names are counted as ambiguities, not corruption. The audit
-    establishes internal consistency only: it does not certify official
-    boundaries or the current BPS/Kemendagri relationship.
+    Homonymous and punctuation-normalized names are counted as ambiguities,
+    not corruption. This does not certify current official boundaries.
     """
     issues: Counter[str] = Counter()
-    levels: dict[str, Any] = {}
-    parents: set[str] = set()
-    mapped_expected: set[str] = set()
-    names: dict[str, int] = {}
     resources = files("indodatakit").joinpath("data")
-    for name in [level[0] for level in _LEVELS] + ["crosswalk"]:
+    for name in _REGIONAL_NAMES:
         actual = sha256(resources.joinpath(name + ".csv").read_bytes()).hexdigest()
         if actual != _HASHES[name]:
             issues[f"{name}.checksum"] += 1
-    for name, expected, width, parent_col in _LEVELS:
+    expected = {name: count for name, count, _, _ in _LEVELS}
+    expected["crosswalk"] = 552
+    result = _audit_rows(rows, expected, issues)
+    return {"snapshot": SNAPSHOT, **result, "limitations": _limitations()}
+
+
+_REGIONAL_NAMES = tuple(level[0] for level in _LEVELS) + ("crosswalk",)
+_FIELDS = {
+    name: ("id", parent, "name") if parent else ("id", "name")
+    for name, _, _, parent in _LEVELS
+}
+_FIELDS["crosswalk"] = ("kemendagri", "bps")
+_PARENT_COL = {name: parent for name, _, _, parent in _LEVELS}
+_MAX_MANIFEST_BYTES = 1024 * 1024
+_MAX_CSV_BYTES = 64 * 1024 * 1024
+_MAX_SNAPSHOT_CSV_BYTES = 96 * 1024 * 1024
+
+
+def _limitations() -> list[str]:
+    return [
+        "Internal consistency only; not an official or current-year certification.",
+        "BPS district and village mappings are not included.",
+        "Name collision metrics exclude curated aliases and query prefixes.",
+    ]
+
+
+def _audit_rows(
+    read_rows: Callable[[str], Iterable[Mapping[str, Any]]],
+    expected: Mapping[str, int],
+    issues: Counter[str],
+) -> dict[str, Any]:
+    levels: dict[str, Any] = {}
+    parents: set[str] = set()
+    mapped_expected: set[str] = set()
+    for name, _, width, parent_col in _LEVELS:
         ids: set[str] = set()
         labels: Counter[tuple[str, str]] = Counter()
+        slugs: Counter[tuple[str, str]] = Counter()
         count = 0
-        for row in rows(name):
+        for row in read_rows(name):
             count += 1
             identifier, label = row.get("id"), row.get("name")
             parent = row.get(parent_col) if parent_col else ""
@@ -93,25 +134,31 @@ def audit_regions() -> dict[str, Any]:
             if identifier in ids:
                 issues[f"{name}.duplicate_code"] += 1
             ids.add(identifier)
-            if not isinstance(label, str) or not label.strip():
+            if not isinstance(label, str) or not label.strip() or not _slug(label):
                 issues[f"{name}.invalid_name"] += 1
             elif isinstance(parent, str):
                 labels[(parent, " ".join(label.casefold().split()))] += 1
+                slugs[(parent, _slug(label))] += 1
             if parent_col and (not isinstance(parent, str) or parent not in parents
                                or not identifier.startswith(parent)):
                 issues[f"{name}.invalid_parent"] += 1
-        if count != expected:
+        if count != expected[name]:
             issues[f"{name}.row_count"] += 1
         if name in ("provinces", "regencies"):
             mapped_expected.update(ids)
-        names[name] = sum(n > 1 for n in labels.values())
-        levels[name] = {"rows": count, "unique_codes": len(ids),
-                        "expected_rows": expected, "ambiguous_name_groups": names[name]}
+        levels[name] = {
+            "rows": count,
+            "unique_codes": len(ids),
+            "expected_rows": expected[name],
+            "ambiguous_name_groups": sum(n > 1 for n in labels.values()),
+            "normalized_name_collision_groups": sum(n > 1 for n in slugs.values()),
+            "normalized_name_collision_rows": sum(n for n in slugs.values() if n > 1),
+        }
         parents = ids
     pairs: dict[str, str] = {}
     bps_ids: set[str] = set()
     pair_count = 0
-    for row in rows("crosswalk"):
+    for row in read_rows("crosswalk"):
         pair_count += 1
         kem, bps = row.get("kemendagri"), row.get("bps")
         if (not isinstance(kem, str) or kem not in mapped_expected
@@ -128,13 +175,305 @@ def audit_regions() -> dict[str, Any]:
     missing = len(mapped_expected - pairs.keys())
     if missing:
         issues["crosswalk.missing_pairs"] += missing
-    if pair_count != 552:
+    if pair_count != expected["crosswalk"]:
         issues["crosswalk.row_count"] += 1
-    return {"snapshot": SNAPSHOT, "valid": not issues, "levels": levels,
+    # A same-literal join is safe only when identifiers actually correspond.
+    # The collision count excludes BPS codes absent from the Kemendagri set.
+    changed = sum(kem != bps for kem, bps in pairs.items())
+    collisions = sum(kem != bps and bps in mapped_expected for kem, bps in pairs.items())
+    return {"valid": not issues, "levels": levels,
             "total_regions": sum(v["rows"] for v in levels.values()),
             "crosswalk": {"rows": pair_count, "unique_kemendagri": len(pairs),
                           "unique_bps": len(bps_ids), "expected_mappings": len(mapped_expected),
-                          "missing_mappings": missing, "supported_levels": ["province", "regency"]},
-            "issues": dict(sorted(issues.items())),
-            "limitations": ["Internal consistency only; not an official or current-year certification.",
-                            "BPS district and village mappings are not included."]}
+                          "missing_mappings": missing, "supported_levels": ["province", "regency"],
+                          "different_codes": changed, "same_literal_wrong_region": collisions},
+            "issues": dict(sorted(issues.items()))}
+
+
+def snapshot_manifest() -> dict[str, Any]:
+    """Return a fresh, versioned manifest for the five bundled regional CSVs.
+
+    Expected digests come from reviewed package constants, not from recomputing
+    hashes of possibly modified files. Metadata is not official certification.
+    """
+    records = {}
+    for name in _REGIONAL_NAMES:
+        info = dataset_info(name)
+        records[name] = {
+            "rows": info["rows"],
+            "sha256": info["sha256"],
+            "vintage": info["vintage"],
+            "sources": info["sources"],
+            "license_note": info["license_note"],
+        }
+    return {
+        "schema_version": 1,
+        "snapshot": SNAPSHOT,
+        "vintage": "2025 administrative files; mixed crosswalk sources",
+        "datasets": records,
+    }
+
+
+def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    value = {}
+    for key, item in pairs:
+        if key in value:
+            raise ValueError("Duplicate field in snapshot manifest")
+        value[key] = item
+    return value
+
+
+def _nonempty_string(value: Any) -> bool:
+    return isinstance(value, str) and bool(value.strip()) and value == value.strip()
+
+
+def _source_url(value: Any) -> bool:
+    if not _nonempty_string(value) or any(c.isspace() or ord(c) < 32 for c in value):
+        return False
+    try:
+        url = urlsplit(value)
+        sensitive = {
+            "key", "apikey", "token", "accesstoken", "refreshtoken", "password",
+            "passwd", "secret", "credential", "auth", "authorization",
+            "signature", "xamzcredential", "xamzsecuritytoken", "xamzsignature",
+        }
+        query_names = {
+            re.sub(r"[^a-z0-9]", "", name.casefold()) for name, _ in parse_qsl(url.query)
+        }
+        return (url.scheme == "https" and bool(url.hostname)
+                and url.username is None and url.password is None
+                and not query_names & sensitive)
+    except ValueError:
+        return False
+
+
+class _SnapshotSizeError(ValueError):
+    """A local input exceeds the configured byte budget."""
+
+
+def _read_bounded(path: Path, limit: int) -> bytes:
+    # Check the visible path and opened file; never read a named pipe/device
+    # or filesystem symlink as an ordinary snapshot input. Limit the actual
+    # read as well, including if a regular file grows concurrently.
+    if path.is_symlink() or not path.is_file():
+        raise OSError("Snapshot inputs must be regular local files, not symlinks")
+    with path.open("rb") as stream:
+        info = os.fstat(stream.fileno())
+        if not stat.S_ISREG(info.st_mode):
+            raise OSError("Snapshot input is not a regular file")
+        if info.st_size > limit:
+            raise _SnapshotSizeError("Snapshot input exceeds byte budget")
+        payload = stream.read(limit + 1)
+    if len(payload) > limit:
+        raise _SnapshotSizeError("Snapshot input exceeds byte budget")
+    return payload
+
+
+def _read_manifest(directory: Path) -> dict[str, Any]:
+    try:
+        payload = _read_bounded(directory / "manifest.json", _MAX_MANIFEST_BYTES)
+        manifest = json.loads(payload.decode("utf-8"), object_pairs_hook=_unique_object)
+    except _SnapshotSizeError as exc:
+        raise ValueError("Snapshot manifest exceeds the 1 MiB byte limit") from exc
+    except (OSError, UnicodeError, ValueError) as exc:
+        raise ValueError("Cannot read a unique valid manifest.json") from exc
+    if not isinstance(manifest, dict) or set(manifest) != {
+        "schema_version", "snapshot", "vintage", "datasets"
+    }:
+        raise ValueError("Invalid snapshot manifest fields")
+    if type(manifest["schema_version"]) is not int or manifest["schema_version"] != 1:
+        raise ValueError("Expected snapshot manifest schema_version 1")
+    if (not isinstance(manifest["snapshot"], str)
+            or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", manifest["snapshot"])
+            or not _nonempty_string(manifest["vintage"])):
+        raise ValueError("Invalid snapshot identifier or vintage")
+    entries = manifest["datasets"]
+    if not isinstance(entries, dict) or set(entries) != set(_REGIONAL_NAMES):
+        raise ValueError("Manifest requires exactly five regional datasets")
+    for name, entry in entries.items():
+        if not isinstance(entry, dict) or set(entry) != {
+            "rows", "sha256", "vintage", "sources", "license_note"
+        }:
+            raise ValueError(f"Invalid metadata fields for {name}")
+        if (type(entry["rows"]) is not int or entry["rows"] < 1
+                or not isinstance(entry["sha256"], str)
+                or not re.fullmatch(r"[0-9a-f]{64}", entry["sha256"])
+                or not _nonempty_string(entry["vintage"])
+                or not _nonempty_string(entry["license_note"])
+                or not isinstance(entry["sources"], list)
+                or not entry["sources"]
+                or not all(_source_url(source) for source in entry["sources"])):
+            raise ValueError(f"Invalid metadata for {name}")
+    return manifest
+
+
+def _load_snapshot(
+    directory: str | Path,
+) -> tuple[dict[str, Any], dict[str, list[dict[str, str]]]]:
+    """Read each fixed file once; audit the exact bytes that were hashed."""
+    folder = Path(directory)
+    manifest = _read_manifest(folder)
+    entries = manifest["datasets"]
+    issues: Counter[str] = Counter()
+    tables: dict[str, list[dict[str, str]]] = {}
+    remaining = _MAX_SNAPSHOT_CSV_BYTES
+    for name in _REGIONAL_NAMES:
+        tables[name] = []
+        try:
+            payload = _read_bounded(
+                folder / (name + ".csv"), min(_MAX_CSV_BYTES, remaining)
+            )
+            remaining -= len(payload)
+        except _SnapshotSizeError:
+            issues[f"{name}.too_large"] += 1
+            continue
+        except OSError:
+            issues[f"{name}.unreadable"] += 1
+            continue
+        if sha256(payload).hexdigest() != entries[name]["sha256"]:
+            issues[f"{name}.checksum"] += 1
+        try:
+            text = payload.decode("utf-8-sig")
+            reader = csv.DictReader(io.StringIO(text, newline=""), strict=True)
+            header = reader.fieldnames
+            expected_fields = _FIELDS[name]
+            if (header is None or len(header) != len(expected_fields)
+                    or set(header) != set(expected_fields)):
+                issues[f"{name}.header"] += 1
+                continue
+            for record in reader:
+                if None in record or any(value is None for value in record.values()):
+                    issues[f"{name}.invalid_row_shape"] += 1
+                    continue
+                tables[name].append(record)
+        except (UnicodeError, csv.Error):
+            issues[f"{name}.malformed_csv"] += 1
+    expected = {name: entry["rows"] for name, entry in entries.items()}
+    report = _audit_rows(tables.__getitem__, expected, issues)
+    return ({
+        "snapshot": manifest["snapshot"],
+        "vintage": manifest["vintage"],
+        "manifest": manifest,
+        **report,
+        "limitations": _limitations() + [
+            "Manifest sources and dates are caller assertions; no remote source is retrieved."
+        ],
+    }, tables)
+
+
+def validate_snapshot(directory: str | Path) -> dict[str, Any]:
+    """Validate a local manifest.json and five regional CSVs without networking.
+
+    Malformed manifests raise ValueError; file/structural errors produce a
+    report with valid=False. No bundled or caller files are written or changed.
+    """
+    report, _ = _load_snapshot(directory)
+    return report
+
+
+def _parent_value(dataset: str, row: Mapping[str, str]) -> str | None:
+    parent = _PARENT_COL[dataset]
+    return row[parent] if parent else None
+
+
+def diff_snapshots(
+    old_directory: str | Path,
+    new_directory: str | Path,
+    *,
+    transitions: Iterable[Mapping[str, str]] = (),
+) -> dict[str, Any]:
+    """Compare two validated local snapshots by code, never by a name guess.
+
+    Optional transitions explicitly link removed and added codes of one level
+    with caller-provided evidence URLs. Only one-to-one links are accepted;
+    split/merge narratives require separate reviewed evidence. Links do not
+    suppress the underlying additions/removals, and are not verified facts.
+    """
+    if (isinstance(transitions, (str, bytes, Mapping))
+            or not isinstance(transitions, Iterable)):
+        raise ValueError("Expected an iterable of transition mappings")
+    old_report, old_tables = _load_snapshot(old_directory)
+    new_report, new_tables = _load_snapshot(new_directory)
+    if not old_report["valid"] or not new_report["valid"]:
+        raise ValueError("Both snapshots must pass validation before comparison")
+    old_manifest, new_manifest = old_report["manifest"], new_report["manifest"]
+    if (old_manifest["snapshot"] == new_manifest["snapshot"]
+            and old_manifest != new_manifest):
+        raise ValueError("Snapshot identifier cannot be reused for changed manifest")
+    changes: dict[str, Any] = {}
+    old_index, new_index = {}, {}
+    for name, _, _, _ in _LEVELS:
+        old = {row["id"]: row for row in old_tables[name]}
+        new = {row["id"]: row for row in new_tables[name]}
+        old_index[name], new_index[name] = old, new
+        removed = sorted(old.keys() - new.keys())
+        added = sorted(new.keys() - old.keys())
+        renamed = [
+            {"id": code, "before": old[code]["name"], "after": new[code]["name"]}
+            for code in sorted(old.keys() & new.keys())
+            if old[code]["name"] != new[code]["name"]
+        ]
+        # Valid hierarchical codes encode their parent prefix. A true
+        # reparenting thus changes the code; it needs an explicit transition.
+        changes[name] = {
+            "added": [new[code] for code in added],
+            "removed": [old[code] for code in removed],
+            "renamed": renamed,
+        }
+    old_pairs = {row["kemendagri"]: row["bps"] for row in old_tables["crosswalk"]}
+    new_pairs = {row["kemendagri"]: row["bps"] for row in new_tables["crosswalk"]}
+    mapping_changes = {
+        "added": [{"kemendagri": code, "bps": new_pairs[code]}
+                  for code in sorted(new_pairs.keys() - old_pairs.keys())],
+        "removed": [{"kemendagri": code, "bps": old_pairs[code]}
+                    for code in sorted(old_pairs.keys() - new_pairs.keys())],
+        "changed": [{"kemendagri": code, "before": old_pairs[code], "after": new_pairs[code]}
+                    for code in sorted(old_pairs.keys() & new_pairs.keys())
+                    if old_pairs[code] != new_pairs[code]],
+    }
+    links = []
+    seen_old: set[tuple[str, str]] = set()
+    seen_new: set[tuple[str, str]] = set()
+    for link in transitions:
+        if not isinstance(link, Mapping) or set(link) != {"dataset", "old_id", "new_id", "source"}:
+            raise ValueError("Expected transition dataset, old_id, new_id and source")
+        dataset, before, after, source = (
+            link["dataset"], link["old_id"], link["new_id"], link["source"]
+        )
+        if (not all(isinstance(v, str) for v in (dataset, before, after))
+                or dataset not in old_index or not _source_url(source)):
+            raise ValueError("Invalid transition fields")
+        old, new = old_index[dataset], new_index[dataset]
+        if before not in old or before in new or after not in new or after in old:
+            raise ValueError("Transition must link a removed code to an added code of the same level")
+        old_key, new_key = (dataset, before), (dataset, after)
+        if old_key in seen_old or new_key in seen_new:
+            raise ValueError("Transitions must be one-to-one")
+        seen_old.add(old_key)
+        seen_new.add(new_key)
+        links.append({
+            "dataset": dataset, "old_id": before, "new_id": after, "source": source,
+            "old_name": old[before]["name"], "new_name": new[after]["name"],
+            "old_parent": _parent_value(dataset, old[before]),
+            "new_parent": _parent_value(dataset, new[after]),
+            "reparented": _parent_value(dataset, old[before]) != _parent_value(dataset, new[after]),
+            "verified": False,
+        })
+    return {
+        "old_snapshot": old_manifest["snapshot"],
+        "new_snapshot": new_manifest["snapshot"],
+        "old_vintage": old_manifest["vintage"],
+        "new_vintage": new_manifest["vintage"],
+        "file_changes": [
+            name for name in _REGIONAL_NAMES
+            if old_manifest["datasets"][name] != new_manifest["datasets"][name]
+        ],
+        "levels": changes,
+        "crosswalk": mapping_changes,
+        "explicit_transitions": sorted(links, key=lambda item: (item["dataset"], item["old_id"])),
+        "limitations": _limitations() + [
+            "Added and removed codes are not inferred to be renames, splits or mergers.",
+            "Explicit transitions and source evidence are assertions supplied by the caller.",
+            "Source dates and official currency are not authenticated by local validation.",
+        ],
+    }

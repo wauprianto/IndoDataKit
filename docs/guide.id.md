@@ -27,6 +27,7 @@ Panggil `clean.date(nilai)` atau gunakan nama aturan yang sama dalam skema JSON.
 | `mask_email` | `demo@example.invalid` | `d***@example.invalid` |
 | `mask_phone` | `0812-3456-7890` | `+62*******7890` |
 | `mask_nik` | `9999992902000001` | `************0001` |
+| `redact` | `demo@example.invalid` | `[REDACTED]` |
 
 ### Desimal dan tanggal
 
@@ -92,9 +93,30 @@ assert frame.loc[0, "provinsi"] == "Jawa Barat"
 print(frame.groupby("provinsi")["nominal"].count())
 ```
 
-Untuk contoh Beta, jalankan `python -m pip install "indodatakit[pandas]==0.2.0b2"`. Jika tetap memakai Alpha, gunakan `python -m pip install "indodatakit[pandas]==0.1.0"`. Untuk instalasi dari kode sumber lokal, jalankan `python -m pip install ".[pandas]"` di folder utama repositori.
+Untuk contoh Beta, jalankan `python -m pip install "indodatakit[pandas]==0.2.0b3"`. Jika tetap memakai Alpha, gunakan `python -m pip install "indodatakit[pandas]==0.1.0"`. Untuk instalasi dari kode sumber lokal, jalankan `python -m pip install ".[pandas]"` di folder utama repositori.
 
 Saat membaca CSV sendiri, gunakan `pd.read_csv(path, dtype="string", keep_default_na=False)`. Hasil mempertahankan indeks dan kolom lain. Kolom yang dibersihkan bertipe object agar dapat menyimpan desimal dan `None`. Nilai null pandas dihitung sebagai data hilang. DataFrame asal tetap utuh.
+
+### Format eksplisit dan ekspor terkendali
+
+Aturan numerik dapat memakai `input_number_format="machine"` untuk teks desimal fixed-point bertanda dengan titik, tanpa pengelompokan, akhiran tanda, satuan mata uang, eksponen, atau persen. Persentase format mesin sudah berupa pecahan. Format Indonesia default menggunakan notasi lokal yang ada serta tanda persen jika diperlukan. Untuk CSV, `output_number_format="indonesian"` memulihkan koma desimal dan menambahkan tanda persen pada persentase; format mesin tetap default. Jangan mengulang transformasi lain (termasuk konversi kode wilayah dan masking) pada kolom yang telah ditransformasi tanpa memeriksa skema.
+
+`max_invalid` adalah batas **sel** invalid, bukan baris. Jika terlampaui, InvalidThresholdError menyertakan laporan dan CSV tidak dipublikasikan. Sel kosong tetap berbeda. CLI mencetak laporan dan keluar dengan kode 1 untuk ambang ini. `columns` adalah daftar kolom ekspor terpilih dan berurutan, tetapi seluruh skema terpilih tetap divalidasi. `redact` mengganti isi sel nonmissing dengan konstanta dan mempertahankan missing. Redaksi penuh pada kolom terpilih bukan anonimisasi dataset dengan sendirinya. `spreadsheet_safe=True` tetap opt-in dan tidak menjamin keamanan spreadsheet sepenuhnya.
+
+```python
+from indodatakit import clean_records
+
+result, report = clean_records(
+    [{"amount": "1.234", "fraction": "0.125", "contact": "demo@example.invalid"}],
+    {"amount": "number", "fraction": "percent", "contact": "redact"},
+    input_number_format="machine",
+    errors="coerce",
+    max_invalid=0,
+)
+assert str(result[0]["amount"]) == "1.234"
+assert str(result[0]["fraction"]) == "0.125"
+assert result[0]["contact"] == "[REDACTED]"
+```
 
 ## 3. Pastikan wilayah sebelum menggabungkan data
 
@@ -113,6 +135,10 @@ assert len(search("Bandung", level="regency", partial=True)) == 3
 Gunakan tingkat `province`, `regency` untuk kabupaten/kota, `district` untuk kecamatan, dan `village` untuk desa/kelurahan. `children()` menampilkan semua provinsi. Parameter `parent` menerima wilayah induk pada tingkat mana pun di atasnya. `resolve` mengharuskan satu hasil. Jika terjadi `AmbiguousRegionError`, tinjau `.candidates`. Gunakan pencarian parsial hanya untuk menjelajah. Atribut setiap entri meliputi `name`, `level`, `kemendagri`, `bps`, dan `parent_id`. Kode induk selalu memakai Kemendagri. Kode BPS tersedia untuk dua tingkat teratas. Konversi yang tidak tersedia memunculkan kesalahan.
 
 `datasets.rows(name)` membaca satu per satu sebagai kamus berisi teks. `datasets.load(name)` menghasilkan daftar. Pilih `provinces`, `regencies`, `districts`, `villages`, `crosswalk`, `holidays`, atau `sample`. Indeks dibuat saat tingkat wilayah pertama kali dicari. Gunakan `rows` agar hemat memori saat membaca desa sekali saja.
+
+### Snapshot referensi berversi
+
+Jalankan `indodatakit snapshot-manifest` untuk mendapatkan manifest bawaan. Direktori snapshot lokal memiliki manifest.json dan lima CSV wilayah. `validate-snapshot` menguji hash lokal dan hubungan struktur sebelum `diff-snapshots` membandingkan dua snapshot tervalidasi. Perubahan lintas kode perlu bukti eksplisit yang ditinjau; tidak ada inferensi sejarah otomatis. Lihat [provenance dataset](dataset-provenance.md).
 
 ## 4. Kalender, alamat, dan validasi
 
@@ -163,6 +189,20 @@ Retry bawaan nol; aktifkan maksimal tiga percobaan tambahan untuk kegagalan HTTP
 
 Tampilkan atribusi BPS dalam aplikasi yang menggunakan data, gunakan kredensial aplikasi terdaftar sendiri, pertahankan metadata sumber dan dapatkan persetujuan BPS untuk penggunaan WebAPI komersial. Klien dan proyek independen dari BPS. Baca [ketentuan resmi](https://webapi.bps.go.id/developer/).
 
+### Presisi, katalog lengkap dan provenance (Beta b3)
+
+Tetapkan `number_mode="decimal"` pada BPSClient agar pecahan/eksponen JSON menjadi Decimal tepat di Python; default float tetap kompatibel. Integer dan string dipertahankan. `observations(payload, typed=True)` memvalidasi angka hingga, teks atau null, serta label teks/null, dan mengembalikan `value_kind`. Jangan mengartikan tanda hubung, string kosong, atau string menyerupai angka sebagai nilai missing atau angka tanpa metadata indikator sebenarnya. CLI menyerialisasi Decimal sebagai string agar presisi tidak hilang.
+
+`iter_domains`, `iter_variables`, dan `iter_periods` memeriksa urutan halaman, jumlah dan total yang dilaporkan, ID duplikat, batas halaman serta item. Iterasi harus selesai sebelum katalog dianggap tervalidasi. Gunakan permintaan terbatas sesuai ketentuan BPS. Perintah berikut memerlukan key aplikasi yang terdaftar; ID hanya contoh. Jangan menjalankannya semata-mata untuk menguji fungsi lokal.
+
+```bash
+indodatakit bps periods --variable 145 --all-pages --max-pages 10 --max-items 1000
+indodatakit bps data --variable 145 --period 100 --number-mode decimal --with-metadata
+indodatakit bps data --variable 145 --period 100 --number-mode decimal --with-metadata --typed-observations
+```
+
+Gunakan `data_with_metadata` untuk menyimpan payload hasil decoding asli dan provenance bebas kredensial secara terpisah (sumber, ID, bahasa, waktu, format angka, SHA-256 byte respons, dan atribusi). Digest mengacu pada byte yang diterima, bukan JSON yang diserialisasi ulang. Apabila kedua flag CLI digunakan, keluaran hanya berisi provenance dan observasi bertipe; simpan payload/metadata utuh secara terpisah untuk reproduksibilitas. Validasi live bergantung pada aplikasi terdaftar dan kuota layanan; perubahan Beta ini diuji dengan fixture sintetis luring.
+
 ## 6. Terminal
 
 ```bash
@@ -180,4 +220,4 @@ indodatakit audit src/indodatakit/data/sample.csv --schema examples/schema.json
 indodatakit csv src/indodatakit/data/sample.csv cleaned.local.csv --schema examples/schema.json --errors coerce
 ```
 
-Anda juga dapat menjalankan `python -m indodatakit`. Hilangkan nilai terakhir pada `clean` untuk membaca satu baris dari stdin. Gunakan `--delimiter tab` untuk TSV. `dataset` menghasilkan JSON Lines. `region` dan `holidays` menghasilkan larik JSON. `bps variables --domain 0000` memerlukan kunci dari lingkungan. Kode keluar `0` berarti berhasil, `1` berarti ada temuan audit atau pencarian nama kosong, dan `2` berarti pemrosesan gagal. Ekspor dengan coerce yang berhasil menghasilkan kode `0` meskipun sejumlah nilai dikosongkan.
+Anda juga dapat menjalankan `python -m indodatakit`. Hilangkan nilai terakhir pada `clean` untuk membaca satu baris dari stdin. Gunakan `--delimiter tab` untuk TSV. `dataset` menghasilkan JSON Lines. `region` dan `holidays` menghasilkan larik JSON. `bps variables --domain 0000` memerlukan kunci dari lingkungan. Kode keluar `0` berarti berhasil, `1` berarti ada temuan audit atau pencarian nama kosong, dan `2` berarti pemrosesan gagal. Ekspor dengan coerce yang berhasil menghasilkan kode `0` meskipun sejumlah nilai dikosongkan, kecuali batas sel invalid opsional terlampaui (kode `1`, keluaran tidak dikomit).
