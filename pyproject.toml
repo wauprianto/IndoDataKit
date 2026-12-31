@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "indodatakit"
-version = "0.2.0b3"
+version = "0.2.0rc1"
 description = "Offline Indonesian data cleaning, regional code mapping and optional BPS Web API tools"
 readme = "README.md"
 authors = [{name = "wauprianto and IndoDataKit contributors"}]
@@ -30,11 +30,11 @@ dependencies = []
 
 [project.urls]
 Homepage = "https://github.com/wauprianto/IndoDataKit"
-Documentation = "https://github.com/wauprianto/IndoDataKit/tree/v0.2.0b3/docs"
+Documentation = "https://github.com/wauprianto/IndoDataKit/tree/v0.2.0rc1/docs"
 Repository = "https://github.com/wauprianto/IndoDataKit"
-"Release notes" = "https://github.com/wauprianto/IndoDataKit/blob/v0.2.0b3/docs/releases/0.2.0b3.md"
-Changelog = "https://github.com/wauprianto/IndoDataKit/blob/v0.2.0b3/CHANGELOG.md"
-"Data sources" = "https://github.com/wauprianto/IndoDataKit/blob/v0.2.0b3/DATA_SOURCES.md"
+"Release notes" = "https://github.com/wauprianto/IndoDataKit/blob/v0.2.0rc1/docs/releases/0.2.0rc1.md"
+Changelog = "https://github.com/wauprianto/IndoDataKit/blob/v0.2.0rc1/CHANGELOG.md"
+"Data sources" = "https://github.com/wauprianto/IndoDataKit/blob/v0.2.0rc1/DATA_SOURCES.md"
 Issues = "https://github.com/wauprianto/IndoDataKit/issues"
 Security = "https://github.com/wauprianto/IndoDataKit/security/policy"
 

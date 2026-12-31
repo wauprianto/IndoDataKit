@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 import re
 
-from .datasets import rows
+from .datasets import rows, village_label_corrections
 
 _LEVELS = {"province": "provinces", "regency": "regencies", "district": "districts", "village": "villages"}
 _LENGTH = dict(zip(_LEVELS, (2, 4, 6, 10)))
@@ -105,6 +105,20 @@ def _slug(name: str) -> str:
     return re.sub(r"[\s.,'’\-]+", "", name.casefold())
 
 
+@lru_cache(maxsize=1)
+def _historical_village_aliases() -> dict[str, str]:
+    # Match each ledger entry to the exact canonical record. Do not silently
+    # attach a historical name to a missing code or a different current name.
+    aliases: dict[str, str] = {}
+    for correction in village_label_corrections():
+        code = correction["id"]
+        record = _index("village").get(code)
+        if record is None or record.name != correction["canonical_name"]:
+            raise ValueError("Village label correction does not match the index")
+        aliases[code] = correction["previous_name"]
+    return aliases
+
+
 def _keys(r: Region) -> set[str]:
     name = r.name.casefold().replace(" administrasi ", " ")
     keys = {_slug(name), _slug(r.name)}
@@ -112,6 +126,8 @@ def _keys(r: Region) -> set[str]:
         keys.add(_slug(name.partition(" ")[2]))
     if r.kemendagri in _ALIASES:
         keys.update(_slug(alias) for alias in _ALIASES[r.kemendagri].split("|"))
+    if r.level == "village" and (alias := _historical_village_aliases().get(r.kemendagri)):
+        keys.add(_slug(alias))
     return keys
 
 

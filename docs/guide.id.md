@@ -93,7 +93,7 @@ assert frame.loc[0, "provinsi"] == "Jawa Barat"
 print(frame.groupby("provinsi")["nominal"].count())
 ```
 
-Untuk contoh Beta, jalankan `python -m pip install "indodatakit[pandas]==0.2.0b3"`. Jika tetap memakai Alpha, gunakan `python -m pip install "indodatakit[pandas]==0.1.0"`. Untuk instalasi dari kode sumber lokal, jalankan `python -m pip install ".[pandas]"` di folder utama repositori.
+Untuk contoh RC1, gunakan instalasi kode sumber hingga versi ini terbit di PyPI, lalu pin dengan `python -m pip install "indodatakit[pandas]==0.2.0rc1"`. Jika tetap memakai Alpha, gunakan `python -m pip install "indodatakit[pandas]==0.1.0"`. Untuk instalasi dari kode sumber lokal, jalankan `python -m pip install ".[pandas]"` di folder utama repositori.
 
 Saat membaca CSV sendiri, gunakan `pd.read_csv(path, dtype="string", keep_default_na=False)`. Hasil mempertahankan indeks dan kolom lain. Kolom yang dibersihkan bertipe object agar dapat menyimpan desimal dan `None`. Nilai null pandas dihitung sebagai data hilang. DataFrame asal tetap utuh.
 
@@ -134,11 +134,23 @@ assert len(search("Bandung", level="regency", partial=True)) == 3
 
 Gunakan tingkat `province`, `regency` untuk kabupaten/kota, `district` untuk kecamatan, dan `village` untuk desa/kelurahan. `children()` menampilkan semua provinsi. Parameter `parent` menerima wilayah induk pada tingkat mana pun di atasnya. `resolve` mengharuskan satu hasil. Jika terjadi `AmbiguousRegionError`, tinjau `.candidates`. Gunakan pencarian parsial hanya untuk menjelajah. Atribut setiap entri meliputi `name`, `level`, `kemendagri`, `bps`, dan `parent_id`. Kode induk selalu memakai Kemendagri. Kode BPS tersedia untuk dua tingkat teratas. Konversi yang tidak tersedia memunculkan kesalahan.
 
-`datasets.rows(name)` membaca satu per satu sebagai kamus berisi teks. `datasets.load(name)` menghasilkan daftar. Pilih `provinces`, `regencies`, `districts`, `villages`, `crosswalk`, `holidays`, atau `sample`. Indeks dibuat saat tingkat wilayah pertama kali dicari. Gunakan `rows` agar hemat memori saat membaca desa sekali saja.
+`datasets.rows(name)` membaca satu per satu sebagai kamus berisi teks. `datasets.load(name)` menghasilkan daftar. Pilih `provinces`, `regencies`, `districts`, `villages`, `crosswalk`, `holidays`, `sample`, atau `village_label_corrections`. Indeks dibuat saat tingkat wilayah pertama kali dicari. Gunakan `rows` agar hemat memori saat membaca desa sekali saja.
+
+RC1 mempertahankan ejaan lama dari empat nama yang dikoreksi sebagai alias historis. Pencarian mengembalikan label yang ditinjau dan kode yang sama. Selalu bandingkan snapshot dan periode sumber saat bertukar data.
+
+```python
+from indodatakit.region import by_code, resolve
+
+parent = by_code("110714", system="kemendagri")
+old_name = resolve("Mesjid Gogos", level="village", parent=parent)
+current = by_code("1107142046", system="kemendagri")
+assert old_name == current
+assert current.name == "Mesjid Gogo"
+```
 
 ### Snapshot referensi berversi
 
-Jalankan `indodatakit snapshot-manifest` untuk mendapatkan manifest bawaan. Direktori snapshot lokal memiliki manifest.json dan lima CSV wilayah. `validate-snapshot` menguji hash lokal dan hubungan struktur sebelum `diff-snapshots` membandingkan dua snapshot tervalidasi. Perubahan lintas kode perlu bukti eksplisit yang ditinjau; tidak ada inferensi sejarah otomatis. Lihat [provenance dataset](dataset-provenance.md).
+Jalankan `indodatakit snapshot-manifest` untuk mendapatkan manifest r2. Pilih `--snapshot indodatakit-regions-2025-r1` untuk manifest atau metadata dataset historis yang presisi. Rekonstruksi byte CSV historis menggunakan `reference.snapshot_csv_bytes`, bukan `datasets.rows` bawaan. Direktori snapshot lokal memiliki manifest.json dan lima CSV wilayah. `validate-snapshot` menguji hash lokal dan hubungan struktur sebelum `diff-snapshots` membandingkan dua snapshot tervalidasi. Perubahan lintas kode perlu bukti eksplisit yang ditinjau; tidak ada inferensi sejarah otomatis. Lihat [provenance dataset](dataset-provenance.md).
 
 ## 4. Kalender, alamat, dan validasi
 

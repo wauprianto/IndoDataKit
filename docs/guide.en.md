@@ -93,7 +93,7 @@ assert frame.loc[0, "provinsi"] == "Jawa Barat"
 print(frame.groupby("provinsi")["nominal"].count())
 ```
 
-For the Beta examples, run `python -m pip install "indodatakit[pandas]==0.2.0b3"`. To stay on Alpha, use `python -m pip install "indodatakit[pandas]==0.1.0"`. For a local source build, run `python -m pip install ".[pandas]"` from the repository root.
+For RC1 examples, use the local source build below until this release candidate is available on PyPI, then pin `python -m pip install "indodatakit[pandas]==0.2.0rc1"`. To stay on Alpha, use `python -m pip install "indodatakit[pandas]==0.1.0"`. For a local source build, run `python -m pip install ".[pandas]"` from the repository root.
 
 For your CSV, choose `pd.read_csv(path, dtype="string", keep_default_na=False)`. The result preserves the index and untouched columns. Selected columns use object dtype to keep decimals and `None`. pandas nulls count as missing. The original frame is unchanged.
 
@@ -134,11 +134,23 @@ assert len(search("Bandung", level="regency", partial=True)) == 3
 
 Levels are `province`, `regency` (including cities), `district` and `village` (including urban wards). `children()` lists provinces. The optional `parent` accepts any ancestor record. `resolve` requires a unique match. Catch `AmbiguousRegionError` and inspect `.candidates` if needed. Partial search is for discovery only. Records expose `name`, `level`, `kemendagri`, `bps` and `parent_id`. The parent ID always uses Kemendagri. Only the first two levels have BPS IDs. Missing conversions raise an error.
 
-`datasets.rows(name)` streams string dictionaries and `datasets.load(name)` returns a list. Choose `provinces`, `regencies`, `districts`, `villages`, `crosswalk`, `holidays` or `sample`. The index is built on the first search at each level. For a single pass over villages use `rows` to save memory.
+`datasets.rows(name)` streams string dictionaries and `datasets.load(name)` returns a list. Choose `provinces`, `regencies`, `districts`, `villages`, `crosswalk`, `holidays`, `sample` or `village_label_corrections`. The index is built on the first search at each level. For a single pass over villages use `rows` to save memory.
+
+RC1 preserves the previous spellings of four corrected names as historical aliases. Lookups return the reviewed label and the same code. Always compare the snapshot and source vintage when exchanging data.
+
+```python
+from indodatakit.region import by_code, resolve
+
+parent = by_code("110714", system="kemendagri")
+old_name = resolve("Mesjid Gogos", level="village", parent=parent)
+current = by_code("1107142046", system="kemendagri")
+assert old_name == current
+assert current.name == "Mesjid Gogo"
+```
 
 ### Versioned reference snapshots
 
-Run `indodatakit snapshot-manifest` to obtain the bundled manifest. A local snapshot directory has its own manifest.json and five regional CSVs. `validate-snapshot` checks local hashes and structural relationships before `diff-snapshots` compares two validated snapshots. Transitions across code changes require explicit reviewed evidence; there is no automatic historical inference. See [dataset provenance](dataset-provenance.md).
+Run `indodatakit snapshot-manifest` to obtain the current r2 manifest. Select `--snapshot indodatakit-regions-2025-r1` for the exact historical manifest or dataset metadata. The historical CSV bytes can be reconstructed using `reference.snapshot_csv_bytes`, not the default `datasets.rows`. A local snapshot directory has its own manifest.json and five regional CSVs. `validate-snapshot` checks local hashes and structural relationships before `diff-snapshots` compares two validated snapshots. Transitions across code changes require explicit reviewed evidence; there is no automatic historical inference. See [dataset provenance](dataset-provenance.md).
 
 ## 4. Calendar, addresses and validation
 

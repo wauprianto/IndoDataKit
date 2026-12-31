@@ -53,8 +53,12 @@ def _parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("dataset-info", help="Inspect pinned dataset provenance / Lihat sumber data")
     p.add_argument("name", choices=datasets.NAMES)
+    p.add_argument("--snapshot", choices=[reference.HISTORICAL_SNAPSHOT, reference.SNAPSHOT],
+                   default=reference.SNAPSHOT, help="Select historical r1 or reviewed r2 metadata")
     sub.add_parser("audit-regions", help="Audit bundled regional codes and crosswalk / Audit wilayah")
-    sub.add_parser("snapshot-manifest", help="Describe the bundled regional snapshot")
+    p = sub.add_parser("snapshot-manifest", help="Describe a bundled regional snapshot")
+    p.add_argument("--snapshot", choices=[reference.HISTORICAL_SNAPSHOT, reference.SNAPSHOT],
+                   default=reference.SNAPSHOT)
     p = sub.add_parser("validate-snapshot", help="Validate a local regional snapshot directory")
     p.add_argument("directory")
     p = sub.add_parser("diff-snapshots", help="Compare two validated local regional snapshots")
@@ -132,13 +136,13 @@ def main(argv: list[str] | None = None) -> int:
             for row in datasets.rows(args.name):
                 _output(row)
         elif args.command == "dataset-info":
-            _output(reference.dataset_info(args.name))
+            _output(reference.dataset_info(args.name, snapshot=args.snapshot))
         elif args.command == "audit-regions":
             region_report = reference.audit_regions()
             _output(region_report)
             return 0 if region_report["valid"] else 1
         elif args.command == "snapshot-manifest":
-            _output(reference.snapshot_manifest())
+            _output(reference.snapshot_manifest(snapshot=args.snapshot))
         elif args.command == "validate-snapshot":
             snapshot_report = reference.validate_snapshot(args.directory)
             _output(snapshot_report)

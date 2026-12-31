@@ -1,6 +1,17 @@
 # Changelog / Catatan perubahan
 
-## 0.2.0b3 — Reliability hardening (pre-release)
+## 0.2.0rc1 — Release candidate (pre-release)
+
+- Reconcile all 91,599 administrative identifiers and 552 upper-level BPS identifiers with independently reviewed primary documents.
+- Correct four village labels in a separately identified derived snapshot; preserve historical spellings for lookup, original evidence and attribution.
+- Expand protected, bounded BPS live verification; retain separate evidence for offline tests, the previous Beta live smoke and the RC live run.
+- Add release-candidate distribution/tag verification and update bilingual documentation.
+
+Kandidat RC memperbarui empat label desa, mempertahankan alias historis, memperkuat provenance dan prosedur pengujian BPS. Bukan rilis stabil. Versi sebelumnya tetap utuh.
+
+[Release notes / Catatan rilis](docs/releases/0.2.0rc1.md)
+
+## 0.2.0b3 — [Reliability hardening Beta](https://pypi.org/project/indodatakit/0.2.0b3/)
 
 - Preserve valid nullable pandas scalar values and distinguish invalid cells from missing values.
 - Add explicit numeric interchange formats, fail-closed invalid-cell limits, and privacy-conscious CSV export options.
