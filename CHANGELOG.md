@@ -1,12 +1,22 @@
 # Changelog / Catatan perubahan
 
+## 1.0.1 — Documentation, metadata and replay compatibility
+
+- Refresh bilingual README, package summary, discoverability keywords, exact-version links, release integrity and privacy guidance.
+- Remove outdated pre-publication wording now that 1.0.0 has been published and verified.
+- Preserve the stable engine, API/CLI contract, reference data, BPS client and runtime dependencies. Explicitly retain verification of manifests created with 1.0.0 when moving to the new patch version.
+
+Pembaruan dokumentasi dan metadata, serta kompatibilitas verifikasi manifest 1.0.0. Tidak ada perubahan algoritme, data acuan, klien BPS, atau dependensi.
+
+[Release notes / Catatan rilis](docs/releases/1.0.1.md)
+
 ## 1.0.0 — First major stable release
 
 - Promote the reviewed 1.0 RC1 implementation without changes to cleaning, BPS, datasets, research algorithms or dependencies.
 - Freeze the stable public API/CLI compatibility contract and retain replay compatibility with Beta and RC1 artifacts.
 - Finalize bilingual documentation, stable package metadata and exact-version publication guidance. Previous published releases remain immutable.
 
-Rilis mayor stabil pertama mempertahankan implementasi RC1, kontrak kompatibilitas, serta verifikasi manifest lama. Publikasi menunggu persetujuan pemilik dan validasi artefak final.
+Rilis mayor stabil pertama mempertahankan implementasi RC1, kontrak kompatibilitas, serta verifikasi manifest lama. Versi 1.0.0 telah diterbitkan melalui Trusted Publishing pada 1 Januari 2027 setelah persetujuan pemilik dan validasi artefak final.
 
 [Release notes / Catatan rilis](docs/releases/1.0.0.md)
 

@@ -93,7 +93,7 @@ assert frame.loc[0, "provinsi"] == "Jawa Barat"
 print(frame.groupby("provinsi")["nominal"].count())
 ```
 
-For 1.0.0 examples, use the local source build below before publication; once the exact release is listed on PyPI, pin `python -m pip install "indodatakit[pandas]==1.0.0"`. To stay on Alpha, use `python -m pip install "indodatakit[pandas]==0.1.0"`. For a local source build, run `python -m pip install ".[pandas]"` from the repository root.
+For the current stable release use `python -m pip install -U "indodatakit[pandas]"`. For these examples, pin `python -m pip install "indodatakit[pandas]==1.0.1"`. For a local source build, run `python -m pip install ".[pandas]"` from the repository root.
 
 For your CSV, choose `pd.read_csv(path, dtype="string", keep_default_na=False)`. The result preserves the index and untouched columns. Selected columns use object dtype to keep decimals and `None`. pandas nulls count as missing. The original frame is unchanged.
 
@@ -193,7 +193,7 @@ print(ATTRIBUTION)
 
 The example uses IDs from BPS documentation. Availability can change. Use the period ID from the catalog. `iter_variables(max_pages=100)` checks page order, stable pagination metadata, unique variable IDs, and the declared total when present; it raises on premature termination, inconsistency, duplicates, or exceeding the page limit. Consume the entire iterator successfully before treating the catalog as complete. `periods(..., page=2)` and `indodatakit bps periods --variable 145 --page 2` select the requested period page. `observations` supports dynamic JSON tables with five ID dimensions. It keeps IDs and labels, emits only observed keys and rejects ambiguous splits. Network and payload errors raise `BPSError`. Raw methods return dictionaries. Responses are limited to 32 MiB and redirects are disabled. Save the domain, IDs, retrieval date, metadata and source attribution with your analysis.
 
-### Reliability and attribution (Beta)
+### Reliability and attribution
 
 Retries default to zero; opt in to at most three extra attempts for transient HTTP or transport errors. The per-attempt socket timeout is 0–120 seconds; the cumulative retry-wait budget is 0–60 seconds. A Retry-After delay exceeding that budget causes a failure, rather than an early retry. Invalid payloads, authentication errors and TLS errors are not retried. `BPSError.status_code` and `retryable` describe errors without exposing credentials. This is not an overall wall-clock deadline or an assigned BPS rate limit. Make requests only when permitted by your application's quota.
 
@@ -201,7 +201,7 @@ Retries default to zero; opt in to at most three extra attempts for transient HT
 
 Display the BPS attribution in applications using these data, use the registered application's own credential, preserve source metadata, and obtain BPS permission if using the WebAPI commercially. The client and project are independent of BPS. See the [official terms](https://webapi.bps.go.id/developer/).
 
-### Precise values, complete catalogs and provenance (Beta b3)
+### Precise values, complete catalogs and provenance
 
 Set `number_mode="decimal"` on BPSClient for exact JSON fractions/exponents represented by Decimal in Python; default float remains compatible. Integers and strings are preserved. `observations(payload, typed=True)` validates finite numeric, text or null values and text/null labels, and returns `value_kind`. Do not interpret dash, blank or numeric-looking text as a missing value or number without the indicator's actual metadata. CLI Decimal values serialize as strings to avoid losing precision.
 
@@ -213,7 +213,7 @@ indodatakit bps data --variable 145 --period 100 --number-mode decimal --with-me
 indodatakit bps data --variable 145 --period 100 --number-mode decimal --with-metadata --typed-observations
 ```
 
-Use `data_with_metadata` to retain the original decoded payload and separate credential-free provenance (source, IDs, language, timestamp, number mode, response byte SHA-256 and attribution). The digest is for received bytes, not re-serialized JSON. With both CLI flags the output contains provenance and typed observations only; keep raw payload/metadata separately for reproducibility. Live validation depends on the registered service and its quotas; these Beta changes are exercised using synthetic offline fixtures.
+Use `data_with_metadata` to retain the original decoded payload and separate credential-free provenance (source, IDs, language, timestamp, number mode, response byte SHA-256 and attribution). The digest is for received bytes, not re-serialized JSON. With both CLI flags the output contains provenance and typed observations only; keep raw payload/metadata separately for reproducibility. Live validation depends on the registered service and its quotas; these features are tested with synthetic offline fixtures and the historical 1.0 RC1 live run.
 
 ## 6. Command line
 

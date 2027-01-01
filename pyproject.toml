@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "indodatakit"
-version = "1.0.0"
-description = "Offline Indonesian data cleaning, regional code mapping and optional BPS Web API tools"
+version = "1.0.1"
+description = "Offline-first Indonesian data cleaning, validation, BPS–Kemendagri mapping and reproducible research tools"
 readme = "README.md"
 authors = [{name = "wauprianto and IndoDataKit contributors"}]
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE", "licenses/*.txt", "DATA_SOURCES.md"]
-keywords = ["indonesia", "rupiah", "bps", "kemendagri", "data-cleaning", "csv", "pandas", "regional-codes", "data-validation"]
+keywords = ["indonesia", "rupiah", "bps", "kemendagri", "data-cleaning", "csv", "pandas", "regional-codes", "data-validation", "reproducible-research", "statcore", "open-data"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Natural Language :: Indonesian",
@@ -30,13 +30,16 @@ dependencies = []
 
 [project.urls]
 Homepage = "https://github.com/wauprianto/IndoDataKit"
-Documentation = "https://github.com/wauprianto/IndoDataKit/tree/v1.0.0/docs"
+Documentation = "https://github.com/wauprianto/IndoDataKit/tree/v1.0.1/docs"
 Repository = "https://github.com/wauprianto/IndoDataKit"
-"Release notes" = "https://github.com/wauprianto/IndoDataKit/blob/v1.0.0/docs/releases/1.0.0.md"
-Changelog = "https://github.com/wauprianto/IndoDataKit/blob/v1.0.0/CHANGELOG.md"
-"Data sources" = "https://github.com/wauprianto/IndoDataKit/blob/v1.0.0/DATA_SOURCES.md"
+"Release notes" = "https://github.com/wauprianto/IndoDataKit/blob/v1.0.1/docs/releases/1.0.1.md"
+Changelog = "https://github.com/wauprianto/IndoDataKit/blob/v1.0.1/CHANGELOG.md"
+"Data sources" = "https://github.com/wauprianto/IndoDataKit/blob/v1.0.1/DATA_SOURCES.md"
 Issues = "https://github.com/wauprianto/IndoDataKit/issues"
 Security = "https://github.com/wauprianto/IndoDataKit/security/policy"
+"Research guide" = "https://github.com/wauprianto/IndoDataKit/blob/v1.0.1/docs/research.en.md"
+"Compatibility policy" = "https://github.com/wauprianto/IndoDataKit/blob/v1.0.1/docs/compatibility.md"
+"Indonesian guide" = "https://github.com/wauprianto/IndoDataKit/blob/v1.0.1/docs/guide.id.md"
 
 [project.optional-dependencies]
 pandas = ["pandas>=2.0"]

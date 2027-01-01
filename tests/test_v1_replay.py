@@ -31,7 +31,7 @@ class ReplayTests(unittest.TestCase):
         self.assertEqual(report, {"valid": True, "schema_version": "1.0",
                                   "prepared_with": __version__, "verified_with": __version__,
                                   "rows_read": 4, "rows_included": 4, "rows_omitted": 0})
-        for version in ("0.3.0b1", "1.0.0rc1"):
+        for version in ("0.3.0b1", "1.0.0rc1", "1.0.0"):
             with self.subTest(version=version):
                 older = dict(self.p.manifest, indodatakit_version=version)
                 self.assertEqual(research.verify_csv(self.source, self.p.request, older)["prepared_with"], version)

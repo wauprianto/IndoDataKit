@@ -244,7 +244,7 @@ def verify_csv(source: str | Path, request: Mapping[str, Any],
                manifest: Mapping[str, Any]) -> dict[str, Any]:
     """Reproduce a saved request from an explicit local CSV and its manifest.
 
-    Supports the current adapter and the released 0.3.0b1 format. Verifies
+    Supports the current adapter and the reviewed 0.3.0b1 and 1.0 formats. Verifies
     source bytes, selected options, canonical request and all manifest fields
     against a fresh preparation. Returns only versions and counts, never
     observations, column names or hashes. A match shows reproducibility, not
@@ -254,7 +254,7 @@ def verify_csv(source: str | Path, request: Mapping[str, Any],
         if not isinstance(request, Mapping) or not isinstance(manifest, Mapping):
             raise ValueError("Expected request and manifest objects")
         original_version = manifest.get("indodatakit_version")
-        if original_version not in ("0.3.0b1", "1.0.0rc1", __version__):
+        if original_version not in ("0.3.0b1", "1.0.0rc1", "1.0.0", __version__):
             raise ValueError("Unsupported adapter version")
         if manifest.get("schema_version") != "1.0" or manifest.get("statcore_tested_version") != STATCORE_VERSION:
             raise ValueError("Unsupported research contract")

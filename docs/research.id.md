@@ -1,6 +1,6 @@
 # Adapter penelitian lokal: IndoDataKit × StatCore
 
-IndoDataKit 1.0.0 menyiapkan **masukan numerik tervalidasi** untuk kontrak Request JSON publik StatCore; komputasi dilakukan terpisah oleh StatCore 1.1.2 (Python 3.11+). Instal terpisah (`python -m pip install statcore-labs==1.1.2`). Penyiapan tidak mengimpor StatCore, tidak mengakses jaringan, tidak menambah dependensi inti, dan tidak memilih metode atau menarik inferensi otomatis. Adapter mendukung Python 3.10+. Versi stabil ini mempertahankan tujuh metode yang ditinjau, bukan dukungan bagi semua metode StatCore.
+IndoDataKit seri 1.0 menyiapkan **masukan numerik tervalidasi** untuk kontrak Request JSON publik StatCore; komputasi dilakukan terpisah oleh StatCore 1.1.2 (Python 3.11+). Instal terpisah (`python -m pip install statcore-labs==1.1.2`). Penyiapan tidak mengimpor StatCore, tidak mengakses jaringan, tidak menambah dependensi inti, dan tidak memilih metode atau menarik inferensi otomatis. Adapter mendukung Python 3.10+. Versi stabil ini mempertahankan tujuh metode yang ditinjau, bukan dukungan bagi semua metode StatCore.
 
 | Metode | Kolom | Desain data |
 | --- | --- | --- |
@@ -70,7 +70,7 @@ indodatakit research-verify study.csv --request request.json --manifest manifest
 API Python: `research.verify_csv(source, request_mapping, manifest_mapping)`,
 `research.verify_bundle(source, bundle_path)`, dan
 `research.verify_files(source, request_path, manifest_path)`. Hasil valid
-berisi versi dan jumlah baris saja. Manifest 0.3.0b1 tetap didukung.
+berisi versi dan jumlah baris saja. Manifest 0.3.0b1, 1.0.0rc1, dan 1.0.0 tetap didukung.
 Perubahan byte sumber, termasuk kolom yang tidak dipilih, terdeteksi.
 Penggantian terkoordinasi seluruh sumber dan artefak tetap dapat lolos;
 ini bukan tanda tangan digital atau bukti persetujuan.
