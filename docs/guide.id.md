@@ -93,7 +93,7 @@ assert frame.loc[0, "provinsi"] == "Jawa Barat"
 print(frame.groupby("provinsi")["nominal"].count())
 ```
 
-Untuk contoh 1.0.0, gunakan instalasi kode sumber sebelum publikasi; setelah versi tercantum di PyPI, pin dengan `python -m pip install "indodatakit[pandas]==1.0.0"`. Jika tetap memakai Alpha, gunakan `python -m pip install "indodatakit[pandas]==0.1.0"`. Untuk instalasi dari kode sumber lokal, jalankan `python -m pip install ".[pandas]"` di folder utama repositori.
+Untuk rilis stabil terbaru, gunakan `python -m pip install -U "indodatakit[pandas]"`. Untuk contoh ini, pin dengan `python -m pip install "indodatakit[pandas]==1.0.1"`. Untuk instalasi dari kode sumber lokal, jalankan `python -m pip install ".[pandas]"` di folder utama repositori.
 
 Saat membaca CSV sendiri, gunakan `pd.read_csv(path, dtype="string", keep_default_na=False)`. Hasil mempertahankan indeks dan kolom lain. Kolom yang dibersihkan bertipe object agar dapat menyimpan desimal dan `None`. Nilai null pandas dihitung sebagai data hilang. DataFrame asal tetap utuh.
 
@@ -193,7 +193,7 @@ print(ATTRIBUTION)
 
 Contoh memakai ID dalam dokumentasi BPS. Ketersediaan dapat berubah. Gunakan ID periode dari katalog. `iter_variables(max_pages=100)` memeriksa urutan halaman, konsistensi metadata, keunikan ID variabel, dan jumlah total bila tersedia; kegagalan halaman, duplikasi, ketidaksesuaian, atau batas halaman memunculkan kesalahan. Selesaikan seluruh iterasi tanpa error sebelum menganggap katalog lengkap. `periods(..., page=2)` dan `indodatakit bps periods --variable 145 --page 2` memilih halaman periode yang diminta. `observations` mendukung tabel dinamis JSON dengan lima dimensi ID. Fungsi ini mempertahankan ID dan label, mengeluarkan kunci yang ada, dan menolak pemisahan ambigu. Masalah jaringan atau struktur respons memunculkan `BPSError`. Metode akses langsung menghasilkan kamus. Ukuran respons dibatasi 32 MiB dan pengalihan URL dinonaktifkan. Simpan domain, ID, tanggal akses, metadata, dan atribusi sumber dalam analisis.
 
-### Ketahanan dan atribusi (Beta)
+### Ketahanan dan atribusi
 
 Retry bawaan nol; aktifkan maksimal tiga percobaan tambahan untuk kegagalan HTTP atau jaringan sementara. Timeout soket per percobaan 0–120 detik; anggaran total jeda retry 0–60 detik. Jika Retry-After melampaui anggaran, permintaan gagal dan tidak diulang lebih awal. Respons cacat serta kesalahan autentikasi dan TLS tidak diulang. `BPSError.status_code` dan `retryable` menjelaskan kegagalan tanpa mengekspos kredensial. Pengaturan ini bukan batas waktu total atau kuota BPS. Lakukan permintaan sesuai izin dan kuota aplikasi.
 
@@ -201,7 +201,7 @@ Retry bawaan nol; aktifkan maksimal tiga percobaan tambahan untuk kegagalan HTTP
 
 Tampilkan atribusi BPS dalam aplikasi yang menggunakan data, gunakan kredensial aplikasi terdaftar sendiri, pertahankan metadata sumber dan dapatkan persetujuan BPS untuk penggunaan WebAPI komersial. Klien dan proyek independen dari BPS. Baca [ketentuan resmi](https://webapi.bps.go.id/developer/).
 
-### Presisi, katalog lengkap dan provenance (Beta b3)
+### Presisi, katalog lengkap dan provenance
 
 Tetapkan `number_mode="decimal"` pada BPSClient agar pecahan/eksponen JSON menjadi Decimal tepat di Python; default float tetap kompatibel. Integer dan string dipertahankan. `observations(payload, typed=True)` memvalidasi angka hingga, teks atau null, serta label teks/null, dan mengembalikan `value_kind`. Jangan mengartikan tanda hubung, string kosong, atau string menyerupai angka sebagai nilai missing atau angka tanpa metadata indikator sebenarnya. CLI menyerialisasi Decimal sebagai string agar presisi tidak hilang.
 
@@ -213,7 +213,7 @@ indodatakit bps data --variable 145 --period 100 --number-mode decimal --with-me
 indodatakit bps data --variable 145 --period 100 --number-mode decimal --with-metadata --typed-observations
 ```
 
-Gunakan `data_with_metadata` untuk menyimpan payload hasil decoding asli dan provenance bebas kredensial secara terpisah (sumber, ID, bahasa, waktu, format angka, SHA-256 byte respons, dan atribusi). Digest mengacu pada byte yang diterima, bukan JSON yang diserialisasi ulang. Apabila kedua flag CLI digunakan, keluaran hanya berisi provenance dan observasi bertipe; simpan payload/metadata utuh secara terpisah untuk reproduksibilitas. Validasi live bergantung pada aplikasi terdaftar dan kuota layanan; perubahan Beta ini diuji dengan fixture sintetis luring.
+Gunakan `data_with_metadata` untuk menyimpan payload hasil decoding asli dan provenance bebas kredensial secara terpisah (sumber, ID, bahasa, waktu, format angka, SHA-256 byte respons, dan atribusi). Digest mengacu pada byte yang diterima, bukan JSON yang diserialisasi ulang. Apabila kedua flag CLI digunakan, keluaran hanya berisi provenance dan observasi bertipe; simpan payload/metadata utuh secara terpisah untuk reproduksibilitas. Validasi live bergantung pada aplikasi terdaftar dan kuota layanan; fitur ini diuji dengan fixture sintetis luring dan uji live historis 1.0 RC1.
 
 ## 6. Terminal
 

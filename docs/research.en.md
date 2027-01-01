@@ -1,6 +1,6 @@
 # Local research adapter: IndoDataKit × StatCore
 
-IndoDataKit 1.0.0 prepares **validated numeric input** for the public StatCore Request JSON contract; StatCore 1.1.2 (Python 3.11+) independently performs the computations. Install it separately (`python -m pip install statcore-labs==1.1.2`). No StatCore import, new core dependency, network call, automatic method selection or inference occurs during preparation. The adapter works on Python 3.10+. This stable version preserves the reviewed seven-method input contract; it does not cover every StatCore method.
+IndoDataKit 1.0 series prepares **validated numeric input** for the public StatCore Request JSON contract; StatCore 1.1.2 (Python 3.11+) independently performs the computations. Install it separately (`python -m pip install statcore-labs==1.1.2`). No StatCore import, new core dependency, network call, automatic method selection or inference occurs during preparation. The adapter works on Python 3.10+. This stable version preserves the reviewed seven-method input contract; it does not cover every StatCore method.
 
 ## Methods and selection
 
@@ -74,7 +74,7 @@ The corresponding Python entry points are
 `research.verify_bundle(source, bundle_path)` and
 `research.verify_files(source, request_path, manifest_path)`. A match
 returns only versions and row counts; inconsistent or malformed artifacts
-fail closed. The original 0.3.0b1 manifest is supported. Sources are
+fail closed. Manifests from 0.3.0b1, 1.0.0rc1 and 1.0.0 remain supported. Sources are
 compared byte-for-byte by digest, even for unselected columns.
 A coordinated replacement of source, options, request and manifest can
 still pass: verification is reproducibility, not a signature or consent.

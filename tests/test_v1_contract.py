@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class StableContractTests(unittest.TestCase):
     def test_release_compatibility(self):
         current = capture()
-        for name in ("0.2.0", "0.3.0b1", "1.0.0rc1", "1.0.0"):
+        for name in ("0.2.0", "0.3.0b1", "1.0.0rc1", "1.0.0", "1.0.1"):
             with self.subTest(release=name):
                 baseline = json.loads((ROOT / "tests" / "contracts" / f"{name}.json").read_text(encoding="utf-8"))
                 assert_compatible(baseline, current)

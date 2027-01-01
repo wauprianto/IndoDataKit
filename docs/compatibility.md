@@ -26,7 +26,7 @@ that every input/output or third-party dependency remains compatible.
   with independent availability, terms and schemas.
 - Keep the v1 research manifest schema 1.0 and seven request shapes.
   Changes to semantics require a new schema identifier. Verification
-  accepts 0.3.0b1, 1.0.0rc1 and 1.0.0; future versions must explicitly
+  accepts 0.3.0b1, 1.0.0rc1, 1.0.0 and the current 1.0.1; future versions must explicitly
   test compatibility with older artifacts.
 - Do not rely on underscored names, private dict internals, ordering of
   unrelated JSON fields or incidental error wording.

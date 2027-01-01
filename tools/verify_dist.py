@@ -121,6 +121,7 @@ def main():
             "tests/contracts/0.3.0b1.json",
             "tests/contracts/1.0.0rc1.json",
             "tests/contracts/1.0.0.json",
+            "tests/contracts/1.0.1.json",
             "tools/api_contract.py",
             "docs/compatibility.md",
             f"docs/releases/{version}.md",
