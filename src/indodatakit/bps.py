@@ -7,6 +7,7 @@ import math
 import os
 import re
 import time
+import warnings
 from collections.abc import Callable, Iterator
 from datetime import datetime, timezone
 from decimal import Decimal, DecimalException
@@ -25,6 +26,13 @@ TERMS_URL = "https://webapi.bps.go.id/developer/"
 DOCUMENTATION_URL = "https://webapi.bps.go.id/documentation/"
 _TRANSIENT_HTTP = frozenset((408, 429, 500, 502, 503, 504))
 _DIMENSIONS = ("vervar", "var", "turvar", "tahun", "turtahun")
+
+
+class BPSPrecisionWarning(RuntimeWarning):
+    """At least one fractional JSON token lost decimal round-trip precision."""
+
+    def __init__(self, message: str):
+        super().__init__(message)
 
 
 class BPSError(RuntimeError):
@@ -112,11 +120,14 @@ class BPSClient:
     The default number_mode="float" retains the legacy JSON types.
     number_mode="decimal" decodes JSON fractional and exponent numbers
     as exact Decimal objects. Integers and text values remain unchanged.
+    In float mode, decimal round-trip loss emits BPSPrecisionWarning.
+    Optional request_budget is a soft per-request limit across attempts,
+    chunk reads and retry waits; it is not a hard cancellation deadline.
     """
 
     def __init__(self, api_key: str | None = None, *, lang: str = "ind",
                  timeout: float = 20, retries: int = 0, max_retry_wait: float = 10,
-                 number_mode: str = "float"):
+                 number_mode: str = "float", request_budget: float | None = None):
         key = os.environ.get("BPS_API_KEY") if api_key is None else api_key
         if not isinstance(key, str) or not key.strip() or key.strip() in {".", ".."}:
             raise ValueError("Set BPS_API_KEY or pass api_key")
@@ -131,6 +142,10 @@ class BPSClient:
             raise ValueError("max_retry_wait must be finite and between 0 and 60 seconds")
         if not isinstance(number_mode, str) or number_mode not in {"float", "decimal"}:
             raise ValueError("number_mode must be float or decimal")
+        if (request_budget is not None and
+                (type(request_budget) not in (int, float) or not 0 < request_budget <= 600)):
+            raise ValueError("Use a request_budget between 0 and 600 seconds")
+        self._request_budget = request_budget
         self._number_mode = number_mode
         self._key = key.strip()
         self._lang = lang
@@ -140,25 +155,61 @@ class BPSClient:
         self._opener = build_opener(_NoRedirect())
 
     def _get(self, path: str, **params: str | int) -> dict[str, Any]:
-        body, _, _ = self._request(path, **params)
+        body, _, _, _ = self._request(path, **params)
         return body
 
-    def _request(self, path: str, **params: str | int) -> tuple[dict[str, Any], str, str]:
+    def _request(self, path: str, **params: str | int) -> tuple[dict[str, Any], str, str, int]:
         query = urlencode({"lang": self._lang, **params})
         url = _BASE + path + "/key/" + quote(self._key, safe="") + "?" + query
         req = Request(url, headers={"Accept": "application/json", "User-Agent": "IndoDataKit"})
         remaining_wait = self._max_retry_wait
+        deadline = None if self._request_budget is None else time.monotonic() + self._request_budget
+
+        def remaining() -> float:
+            if deadline is None:
+                return self._timeout
+            left = deadline - time.monotonic()
+            if left <= 0:
+                raise BPSError("BPS request time budget exhausted")
+            return left
+
+        # A count, not the data, is disclosed. Compare decimal round-trip
+        # rather than exact binary representation: ordinary 0.1 should not warn.
+        precision_losses = 0
+
+        def parse_float(token: str) -> float:
+            nonlocal precision_losses
+            result = _finite_float(token)
+            if Decimal(str(result)) != _finite_decimal(token):
+                precision_losses += 1
+            return result
         for attempt in range(self._retries + 1):
             retry_after = None
             try:
-                with self._opener.open(req, timeout=self._timeout) as response:
-                    raw = response.read(_MAX_BYTES + 1)
+                with self._opener.open(req, timeout=min(self._timeout, remaining())) as response:
+                    if deadline is None:
+                        raw = response.read(_MAX_BYTES + 1)
+                    else:
+                        # read1 checks between chunks instead of waiting for
+                        # a full large read. DNS, handshake and an individual
+                        # socket read can still block: this is a soft budget,
+                        # not a hard wall-clock cancellation guarantee.
+                        chunks = bytearray()
+                        while len(chunks) <= _MAX_BYTES:
+                            remaining()
+                            chunk = response.read1(min(64 * 1024, _MAX_BYTES + 1 - len(chunks)))
+                            if not chunk:
+                                break
+                            chunks.extend(chunk)
+                        raw = bytes(chunks)
+                    remaining()
                 if len(raw) > _MAX_BYTES:
                     raise BPSError("BPS response exceeds 32 MiB. Narrow the request.")
                 received_at = datetime.now(timezone.utc).isoformat()
-                parse_number = _finite_decimal if self._number_mode == "decimal" else _finite_float
+                parse_number = _finite_decimal if self._number_mode == "decimal" else parse_float
                 body = json.loads(raw, object_pairs_hook=_unique_json,
                                   parse_constant=_invalid_constant, parse_float=parse_number)
+                remaining()
                 break
             except HTTPError as exc:
                 code = exc.code
@@ -178,11 +229,18 @@ class BPSClient:
             if delay > remaining_wait:
                 # Never shorten Retry-After to fit the budget.
                 raise error from None
+            if deadline is not None and delay >= remaining():
+                raise BPSError("BPS request time budget exhausted") from None
             time.sleep(delay)
             remaining_wait -= delay
         if not isinstance(body, dict) or str(body.get("status", "")).upper() not in {"OK", "200"}:
             raise BPSError("BPS rejected the request or returned an unexpected response")
-        return body, sha256(raw).hexdigest(), received_at
+        if precision_losses:
+            warnings.warn(
+                "BPS float mode lost decimal round-trip precision; use number_mode='decimal' for exact values",
+                BPSPrecisionWarning, stacklevel=2,
+            )
+        return body, sha256(raw).hexdigest(), received_at, precision_losses
 
     def domains(self, kind: str = "prov", *, page: int = 1) -> dict[str, Any]:
         if (not isinstance(kind, str) or kind not in {"all", "prov", "kab"}
@@ -314,7 +372,7 @@ class BPSClient:
 
         domain_id, variable_id, period_id = _domain(domain), _digits(variable), _digits(period)
         path = f"list/model/data/domain/{domain_id}/var/{variable_id}/th/{period_id}"
-        payload, digest, received_at = self._request(path)
+        payload, digest, received_at, precision_losses = self._request(path)
         return {
             "payload": payload,
             "provenance": {
@@ -330,6 +388,7 @@ class BPSClient:
                 "period": period_id,
                 "language": self._lang,
                 "number_mode": self._number_mode,
+                "float_roundtrip_loss_count": precision_losses,
                 "retrieved_at": received_at,
                 "response_sha256": digest,
             },

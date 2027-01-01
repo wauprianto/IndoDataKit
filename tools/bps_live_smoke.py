@@ -54,6 +54,7 @@ def verify_provenance(metadata, variable, period):
         "period": period,
         "language": "ind",
         "number_mode": "decimal",
+        "float_roundtrip_loss_count": 0,
     }
     if not isinstance(metadata, dict) or set(metadata) != set(expected) | {
         "retrieved_at", "response_sha256",
@@ -61,6 +62,8 @@ def verify_provenance(metadata, variable, period):
         raise ValueError("Unexpected provenance fields")
     if any(metadata[key] != value for key, value in expected.items()):
         raise ValueError("Unexpected provenance values")
+    if type(metadata["float_roundtrip_loss_count"]) is not int:
+        raise ValueError("Invalid float round-trip loss count")
     digest = metadata["response_sha256"]
     if not isinstance(digest, str) or not re.fullmatch(r"[a-f0-9]{64}", digest):
         raise ValueError("Invalid response digest")

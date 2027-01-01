@@ -76,6 +76,13 @@ class HardeningCLI(unittest.TestCase):
             self.assertEqual(self.run_cli("bps", "data", "--all-pages")[0], 2)
             client.assert_not_called()
 
+    def test_bps_request_budget_cli(self):
+        with patch("indodatakit.cli.bps.BPSClient") as client:
+            client.return_value.variables.return_value = {"status": "OK"}
+            rc, out, err = self.run_cli("bps", "variables", "--request-budget", "2.5")
+            self.assertEqual((rc, json.loads(out), err.strip()), (0, {"status": "OK"}, bps.ATTRIBUTION))
+            self.assertEqual(client.call_args.kwargs["request_budget"], 2.5)
+
     def test_bps_provenance_decimal_cli(self):
         payload = {
             "var": [{"val": 2, "label": "Variable"}],

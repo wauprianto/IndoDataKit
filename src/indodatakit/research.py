@@ -19,7 +19,11 @@ from typing import Any
 from . import __version__
 from .currency import parse_machine_number, parse_number, parse_percent, parse_rupiah
 
-STATCORE_VERSION = "1.1.2"
+# This is the most recent verified engine, not the engine actually used
+# when preparing a request (preparation never imports StatCore).
+STATCORE_VERSION = "1.2.0"
+STATCORE_TESTED_VERSIONS = ("1.1.2", STATCORE_VERSION)
+_LEGACY_ADAPTER_VERSIONS = ("0.3.0b1", "1.0.0rc1", "1.0.0", "1.0.1")
 MAX_ROWS = 25_000
 MAX_SOURCE_BYTES = 8 * 1024 * 1024
 MAX_SAFE_INTEGER = 2**53 - 1
@@ -102,7 +106,7 @@ def prepare_csv(source: str | Path, *, method: str, columns: Sequence[str],
                 missing: str = "raise", delimiter: str = ",", max_rows: int = MAX_ROWS,
                 alpha: float | None = None, alternative: str | None = None,
                 mu: float | None = None) -> PreparedResearch:
-    """Prepare an explicit, bounded local CSV for the StatCore 1.1.2 contract.
+    """Prepare an explicit, bounded local CSV for the reviewed StatCore 1.1.2 and 1.2.0 contract.
 
     Missing rows may be omitted only by explicit policy. Invalid, nonfinite,
     unsafe numeric values, ambiguous headers, unknown categories and malformed
@@ -244,7 +248,7 @@ def verify_csv(source: str | Path, request: Mapping[str, Any],
                manifest: Mapping[str, Any]) -> dict[str, Any]:
     """Reproduce a saved request from an explicit local CSV and its manifest.
 
-    Supports the current adapter and the reviewed 0.3.0b1 and 1.0 formats. Verifies
+    Supports the current adapter and the reviewed historical 0.3.0b1 and 1.0 formats. Verifies
     source bytes, selected options, canonical request and all manifest fields
     against a fresh preparation. Returns only versions and counts, never
     observations, column names or hashes. A match shows reproducibility, not
@@ -254,9 +258,10 @@ def verify_csv(source: str | Path, request: Mapping[str, Any],
         if not isinstance(request, Mapping) or not isinstance(manifest, Mapping):
             raise ValueError("Expected request and manifest objects")
         original_version = manifest.get("indodatakit_version")
-        if original_version not in ("0.3.0b1", "1.0.0rc1", "1.0.0", __version__):
+        if original_version not in (*_LEGACY_ADAPTER_VERSIONS, __version__):
             raise ValueError("Unsupported adapter version")
-        if manifest.get("schema_version") != "1.0" or manifest.get("statcore_tested_version") != STATCORE_VERSION:
+        tested_version = "1.1.2" if original_version in _LEGACY_ADAPTER_VERSIONS else STATCORE_VERSION
+        if manifest.get("schema_version") != "1.0" or manifest.get("statcore_tested_version") != tested_version:
             raise ValueError("Unsupported research contract")
         cols = manifest["columns"]
         opts = manifest["options"]
@@ -279,7 +284,10 @@ def verify_csv(source: str | Path, request: Mapping[str, Any],
             missing=manifest["missing"], delimiter=manifest["delimiter"], max_rows=manifest["max_rows"],
             alpha=opts.get("alpha"), alternative=opts.get("alternative"), mu=opts.get("mu"),
         )
-        expected_manifest = dict(reproduced.manifest, indodatakit_version=original_version)
+        # Recreate the historical metadata exactly rather than rewriting the
+        # saved artifact with the current tested-engine designation.
+        expected_manifest = dict(reproduced.manifest, indodatakit_version=original_version,
+                                 statcore_tested_version=tested_version)
         if _json(dict(request)) != reproduced.request_json() or _json(dict(manifest)) != _json(expected_manifest):
             raise ValueError("Research request or manifest differs from reproduced input")
     except (KeyError, TypeError, ValueError, ArithmeticError, OverflowError, RecursionError, UnicodeError):

@@ -3,7 +3,7 @@
 Uses inspect without evaluating annotations or loading optional third-party
 libraries. The baseline is captured from the reviewed 0.2.0 and 0.3.0b1
 released source trees. New public names are permitted, removals or signature
-changes require an explicitly reviewed compatibility policy revision.
+changes other than appended optional keyword-only parameters require a reviewed compatibility policy revision.
 """
 from importlib import import_module
 from inspect import Parameter, isclass, isfunction, signature
@@ -65,7 +65,14 @@ def assert_compatible(baseline, current):
             raise AssertionError(f"Removed public export: {name}")
     for key in ("rules", "callables"):
         for name, spec in baseline[key].items():
-            if current[key].get(name) != spec:
+            actual = current[key].get(name)
+            # Only optional keyword-only parameters appended after the
+            # complete released signature are backward compatible.
+            additive = (key == "callables" and actual is not None
+                        and actual[:len(spec)] == spec
+                        and all(p[1] == "KEYWORD_ONLY" and p[2] is not None
+                                for p in actual[len(spec):]))
+            if actual != spec and not additive:
                 raise AssertionError(f"Changed {key} signature: {name}")
     for name, command in baseline["cli"].items():
         for arg, spec in command.items():

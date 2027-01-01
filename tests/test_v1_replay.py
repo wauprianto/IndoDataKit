@@ -31,11 +31,26 @@ class ReplayTests(unittest.TestCase):
         self.assertEqual(report, {"valid": True, "schema_version": "1.0",
                                   "prepared_with": __version__, "verified_with": __version__,
                                   "rows_read": 4, "rows_included": 4, "rows_omitted": 0})
-        for version in ("0.3.0b1", "1.0.0rc1", "1.0.0"):
+        for version in ("0.3.0b1", "1.0.0rc1", "1.0.0", "1.0.1"):
             with self.subTest(version=version):
-                older = dict(self.p.manifest, indodatakit_version=version)
+                older = dict(self.p.manifest, indodatakit_version=version, statcore_tested_version="1.1.2")
                 self.assertEqual(research.verify_csv(self.source, self.p.request, older)["prepared_with"], version)
+                with self.assertRaisesRegex(ValueError, "verification failed"):
+                    research.verify_csv(self.source, self.p.request,
+                                        dict(older, statcore_tested_version="1.2.0"))
+        self.assertEqual(self.p.manifest["statcore_tested_version"], "1.2.0")
         self.assertNotIn("SENSITIVE", json.dumps(report))
+
+    def test_actual_prior_published_release_bundles(self):
+        # Generated with the separately installed public PyPI versions,
+        # not synthesized by editing a current manifest.
+        fixtures = Path(__file__).resolve().parent / "fixtures" / "research"
+        for version in ("1.0.0", "1.0.1"):
+            with self.subTest(version=version):
+                bundle = fixtures / f"bundle-{version}.json"
+                self.assertEqual(research.verify_bundle(fixtures / "source.csv", bundle)["prepared_with"], version)
+                original = json.loads(bundle.read_text(encoding="utf-8"))
+                self.assertEqual(original["manifest"]["statcore_tested_version"], "1.1.2")
 
     def test_all_methods(self):
         for method in research.METHODS:
