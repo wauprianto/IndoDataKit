@@ -1,5 +1,15 @@
 # Changelog / Catatan perubahan
 
+## 0.3.0b1 — Research Integration Beta
+
+- Add an offline bounded CSV-to-StatCore Request JSON adapter for seven methods, explicit selected columns, numeric locale, complete-case policy, and deterministic private source/request manifests.
+- Add CLI, bilingual guides, public regional descriptive case study, optional pinned StatCore/SciPy integration tests, and synthetic performance benchmark.
+- Keep the 0.2.0 Stable cleaning API, reference bytes and core dependency-free behavior unchanged.
+
+Kandidat prarilis integrasi penelitian; belum rilis stabil.
+
+[Release notes / Catatan rilis](docs/releases/0.3.0b1.md)
+
 ## 0.2.0 — First stable release
 
 - Promote the reviewed RC1 implementation and r2 snapshot without algorithm, dependency or data changes.

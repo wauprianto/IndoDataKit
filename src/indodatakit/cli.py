@@ -6,7 +6,7 @@ import json
 import sys
 from typing import Any
 
-from . import __version__, bps, clean, datasets, holidays, reference, region
+from . import __version__, bps, clean, datasets, holidays, reference, region, research
 from .table import InvalidThresholdError, clean_csv
 
 
@@ -35,6 +35,24 @@ def _parser() -> argparse.ArgumentParser:
         p.add_argument("--max-invalid", type=int, help="Reject a result above this invalid-cell budget")
         p.add_argument("--schema", required=True, help="JSON file with a column-to-rule mapping")
         p.add_argument("--delimiter", choices=[",", ";", "|", "tab"], default=",")
+
+    p = sub.add_parser("research", help="Prepare a private offline StatCore request / Siapkan permintaan penelitian")
+    p.add_argument("source", help="UTF-8 local CSV")
+    p.add_argument("--method", required=True, choices=research.METHODS)
+    p.add_argument("--columns", required=True, nargs="+")
+    p.add_argument("--rules", nargs="+", choices=["number", "currency", "percent"],
+                   help="Numeric rules in column order; default is number")
+    p.add_argument("--input-number-format", required=True, choices=["indonesian", "machine"])
+    p.add_argument("--group-column")
+    p.add_argument("--group-labels", nargs=2, metavar=("A", "B"))
+    p.add_argument("--missing", choices=["raise", "omit"], default="raise")
+    p.add_argument("--delimiter", choices=[",", ";", "|", "tab"], default=",")
+    p.add_argument("--max-rows", type=int, default=research.MAX_ROWS)
+    p.add_argument("--alpha", type=float)
+    p.add_argument("--alternative", choices=["two-sided", "less", "greater"])
+    p.add_argument("--mu", type=float)
+    p.add_argument("--output", choices=["request", "manifest", "bundle"], default="bundle",
+                   help="Request JSON is directly replayable in StatCore; store privately")
 
     p = sub.add_parser("region", help="Look up a code or name / Cari wilayah")
     p.add_argument("query")
@@ -119,6 +137,23 @@ def main(argv: list[str] | None = None) -> int:
             _output(report.as_dict())
             if audit and report.invalid:
                 return 1
+        elif args.command == "research":
+            if args.rules is not None and len(args.rules) != len(args.columns):
+                raise ValueError("Supply one rule for each selected column")
+            prepared = research.prepare_csv(
+                args.source, method=args.method, columns=args.columns,
+                rules=dict(zip(args.columns, args.rules)) if args.rules is not None else None,
+                input_number_format=args.input_number_format, group_column=args.group_column,
+                group_labels=args.group_labels, missing=args.missing,
+                delimiter="\t" if args.delimiter == "tab" else args.delimiter,
+                max_rows=args.max_rows, alpha=args.alpha, alternative=args.alternative, mu=args.mu,
+            )
+            if args.output == "request":
+                print(prepared.request_json())
+            elif args.output == "manifest":
+                print(prepared.manifest_json())
+            else:
+                _output({"request": prepared.request, "manifest": prepared.manifest})
         elif args.command == "region":
             if args.system:
                 if args.partial or args.parent:

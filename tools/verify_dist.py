@@ -110,6 +110,11 @@ def main():
             "tools/audit_official_regions.py",
             "tools/bps_live_smoke.py",
             "examples/region_join_audit.py",
+            "examples/research_region_case.py",
+            "tools/benchmark_research.py",
+            "docs/research.en.md",
+            "docs/research.id.md",
+            "tests/test_v03_research.py",
             f"docs/releases/{version}.md",
         ):
             require(
