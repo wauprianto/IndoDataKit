@@ -26,13 +26,15 @@ class ReplayTests(unittest.TestCase):
         self.bundle = self.directory / "bundle.json"
         self.bundle.write_text(json.dumps({"request": self.p.request, "manifest": self.p.manifest}), encoding="utf-8")
 
-    def test_roundtrip_and_prior_beta(self):
+    def test_roundtrip_and_prior_releases(self):
         report = research.verify_bundle(self.source, self.bundle)
         self.assertEqual(report, {"valid": True, "schema_version": "1.0",
                                   "prepared_with": __version__, "verified_with": __version__,
                                   "rows_read": 4, "rows_included": 4, "rows_omitted": 0})
-        older = dict(self.p.manifest, indodatakit_version="0.3.0b1")
-        self.assertEqual(research.verify_csv(self.source, self.p.request, older)["prepared_with"], "0.3.0b1")
+        for version in ("0.3.0b1", "1.0.0rc1"):
+            with self.subTest(version=version):
+                older = dict(self.p.manifest, indodatakit_version=version)
+                self.assertEqual(research.verify_csv(self.source, self.p.request, older)["prepared_with"], version)
         self.assertNotIn("SENSITIVE", json.dumps(report))
 
     def test_all_methods(self):
