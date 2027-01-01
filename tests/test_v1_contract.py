@@ -16,6 +16,19 @@ class StableContractTests(unittest.TestCase):
                 assert_compatible(baseline, current)
         self.assertIn("research-verify", current["cli"])
 
+    def test_appended_optional_keyword_only_parameter(self):
+        baseline = capture()
+        name = "research.prepare_csv"
+        current = capture()
+        current["callables"][name].append(["new", "KEYWORD_ONLY", "None"])
+        assert_compatible(baseline, current)
+        for addition in (["new", "KEYWORD_ONLY", None],
+                         ["new", "POSITIONAL_OR_KEYWORD", "None"]):
+            current = capture()
+            current["callables"][name].append(addition)
+            with self.assertRaisesRegex(AssertionError, name):
+                assert_compatible(baseline, current)
+
     def test_negative_contract_check(self):
         baseline = capture()
         current = capture()

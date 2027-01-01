@@ -167,11 +167,11 @@ except ImportError:
     stats = None
 
 
-@unittest.skipIf(run_request is None, "Optional independent integration requires statcore-labs 1.1.2 (Python 3.11+)")
+@unittest.skipIf(run_request is None, "Optional independent integration requires an independently installed tested StatCore release (Python 3.11+)")
 class StatCoreIntegrationTests(unittest.TestCase):
     def test_real_statcore_and_scipy_reference(self):
         from importlib.metadata import version
-        self.assertEqual(version("statcore-labs"), research.STATCORE_VERSION)
+        self.assertIn(version("statcore-labs"), research.STATCORE_TESTED_VERSIONS)
         with TemporaryDirectory() as tmp:
             source = Path(tmp) / "sample.csv"
             with source.open("w", newline="", encoding="utf-8") as stream:

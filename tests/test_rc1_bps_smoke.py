@@ -195,7 +195,7 @@ class ProtectedLiveSmoke(unittest.TestCase):
             "terms_url": TERMS_URL, "documentation_url": DOCUMENTATION_URL,
             "endpoint": "https://webapi.bps.go.id/v1/api/list/model/data/domain/0000/var/15/th/100",
             "domain": "0000", "variable": "15", "period": "100", "language": "ind",
-            "number_mode": "decimal", "retrieved_at": datetime.now(timezone.utc).isoformat(),
+            "number_mode": "decimal", "float_roundtrip_loss_count": 0, "retrieved_at": datetime.now(timezone.utc).isoformat(),
             "response_sha256": sha256(b"synthetic").hexdigest(),
         }
         smoke.verify_provenance(expected, "15", "100")
@@ -203,7 +203,8 @@ class ProtectedLiveSmoke(unittest.TestCase):
             {"endpoint": expected["endpoint"] + "/key/" + TOKEN},
             {"extra": TOKEN}, {"response_sha256": "invalid"},
             {"retrieved_at": "2000-01-01T00:00:00"},
-            {"number_mode": "float"},
+            {"number_mode": "float"}, {"float_roundtrip_loss_count": 1},
+            {"float_roundtrip_loss_count": False},
         ):
             with self.subTest(update=update), self.assertRaises(ValueError):
                 smoke.verify_provenance({**expected, **update}, "15", "100")

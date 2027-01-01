@@ -101,6 +101,7 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--timeout", type=float, default=20)
     p.add_argument("--retries", type=int, default=0)
     p.add_argument("--max-retry-wait", type=float, default=10)
+    p.add_argument("--request-budget", type=float, help="Soft per-request time budget in seconds")
     p.add_argument("--number-mode", choices=["float", "decimal"], default="float",
                    help="Decimal mode retains exact fractions as JSON strings")
     p.add_argument("--kind", choices=["all", "prov", "kab"])
@@ -216,7 +217,8 @@ def main(argv: list[str] | None = None) -> int:
             if args.model != "data" and (args.with_metadata or args.typed_observations):
                 raise ValueError("--with-metadata and --typed-observations apply only to data")
             client = bps.BPSClient(lang=args.lang, timeout=args.timeout, retries=args.retries,
-                                   max_retry_wait=args.max_retry_wait, number_mode=args.number_mode)
+                                   max_retry_wait=args.max_retry_wait, number_mode=args.number_mode,
+                                   **({"request_budget": args.request_budget} if args.request_budget is not None else {}))
             if args.all_pages:
                 max_pages = 100 if args.max_pages is None else args.max_pages
                 max_items = 100000 if args.max_items is None else args.max_items

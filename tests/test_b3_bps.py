@@ -3,10 +3,11 @@
 import io
 import json
 import unittest
+import warnings
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from hashlib import sha256
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 from urllib.error import HTTPError
 
 from indodatakit import __version__, bps
@@ -57,11 +58,70 @@ class PrecisionAndProvenance(unittest.TestCase):
             client._opener.open.return_value = io.BytesIO(
                 b'{"status":"OK","data":[1.5,9007199254740993,1e-999,"1.20"]}'
             )
-            result = client.variables()["data"]
+            with self.assertWarns(bps.BPSPrecisionWarning):
+                result = client.variables()["data"]
             self.assertIs(type(result[0]), float)
             self.assertIs(type(result[1]), int)
             self.assertEqual(result[2], 0.0)
             self.assertEqual(result[3], "1.20")
+
+    def test_float_loss_warning_once_and_provenance(self):
+        raw = (b'{"status":"OK","data":[0.1,1.25,1e-400,-1e-400,'
+               b'9007199254740993.0,9007199254740993,0.100000000000000000001]}')
+        client = self.client()
+        client._opener.open.return_value = io.BytesIO(raw)
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always", bps.BPSPrecisionWarning)
+            result = client.data_with_metadata(15, 123)
+        self.assertEqual(len(caught), 1)
+        self.assertIs(caught[0].category, bps.BPSPrecisionWarning)
+        self.assertNotIn("9007199254740993", str(caught[0].message))
+        self.assertEqual(result["provenance"]["float_roundtrip_loss_count"], 4)
+        self.assertEqual(result["payload"]["data"][2:4], [0.0, -0.0])
+        self.assertEqual(result["payload"]["data"][5], 9007199254740993)
+        client = self.client(number_mode="decimal")
+        client._opener.open.return_value = io.BytesIO(raw)
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always", bps.BPSPrecisionWarning)
+            result = client.data_with_metadata(15, 123)
+        self.assertEqual(caught, [])
+        self.assertEqual(result["provenance"]["float_roundtrip_loss_count"], 0)
+        self.assertEqual(result["payload"]["data"][2:4], [Decimal("1e-400"), Decimal("-1e-400")])
+
+    def test_no_float_warning_for_roundtrippable_values(self):
+        client = self.client()
+        client._opener.open.return_value = io.BytesIO(b'{"status":"OK","data":[0.1,1.25,1e-300,-0.0,9007199254740993]}')
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always", bps.BPSPrecisionWarning)
+            result = client.data_with_metadata(15, 123)
+        self.assertEqual(caught, [])
+        self.assertEqual(result["provenance"]["float_roundtrip_loss_count"], 0)
+
+    def test_request_budget_checks_before_retry_and_after_read(self):
+        client = self.client(request_budget=1, timeout=20, retries=2)
+        client._opener.open.side_effect = TimeoutError("fictional-secret")
+        with patch("indodatakit.bps.time.monotonic", side_effect=[0, 0.1, 0.6, 1.0]), patch("indodatakit.bps.time.sleep") as sleep:
+            with self.assertRaisesRegex(bps.BPSError, "budget exhausted"):
+                client.variables()
+        sleep.assert_not_called()
+        self.assertEqual(client._opener.open.call_count, 1)
+        self.assertAlmostEqual(client._opener.open.call_args.kwargs["timeout"], 0.9)
+        client = self.client(request_budget=1)
+        client._opener.open.return_value = response(data=[])
+        with patch("indodatakit.bps.time.monotonic", side_effect=[0, 0.1, 0.2, 1.1]):
+            with self.assertRaisesRegex(bps.BPSError, "budget exhausted"):
+                client.variables()
+
+    def test_request_budget_validated_and_successful_bounded_read(self):
+        for invalid in (True, 0, -1, float("nan"), float("inf"), 601, "2"):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                self.client(request_budget=invalid)
+        client = self.client(request_budget=2)
+        client._opener.open.return_value = response(data=[1])
+        self.assertEqual(client.variables()["data"], [1])
+        client._opener.open.return_value = response(data=[1])
+        with patch("indodatakit.bps._MAX_BYTES", 5), self.assertRaisesRegex(bps.BPSError, "32 MiB"):
+            client.variables()
 
     def test_bad_mode(self):
         for mode in (None, "Decimal", True, 1, []):

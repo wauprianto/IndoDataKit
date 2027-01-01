@@ -67,3 +67,7 @@ Rilis ini tidak memperbarui tujuh CSV dan tidak mengklaim data resmi yang lebih 
 The new snapshot `indodatakit-regions-2025-r2` retains all 91,599 administrative codes and all 552 two-level mapping pairs. Only four village labels change, after comparison with Kepmendagri 300.2.2-2138/2025. The [correction ledger](src/indodatakit/data/village_label_corrections.csv) preserves previous labels, revised labels and source PDF pages. Previous labels are lookup aliases; canonical data uses the revised labels. The original r1 village CSV and five-file manifest can be reconstructed and their original digests verified. See [the independent official-source audit and reconstruction instructions](docs/dataset-provenance.md).
 
 Snapshot r2 mempertahankan seluruh kode administratif dan pasangan pemetaan r1. Hanya empat label nama desa/kelurahan yang dikoreksi berdasarkan dokumen resmi 2025; nama lama tetap dapat dicari sebagai alias. Pemeriksaan header BPS 135/2026 memberikan bukti tambahan untuk 552 kode BPS tingkat provinsi/kabupaten/kota, bukan sertifikasi relasi resmi BPS–Kemendagri atau pembaruan otomatis batas wilayah. Ketentuan lisensi dan atribusi sebelumnya tetap berlaku.
+
+## 1.1.0 candidate snapshot review
+
+The bundled 2025-derived r2 snapshot and crosswalk are unchanged from 1.0.1. Local integrity verification checks the recorded digests, not current legal boundaries; the historical BPS live test does not certify the present data. No new year or source revision is claimed.

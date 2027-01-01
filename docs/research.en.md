@@ -1,6 +1,6 @@
 # Local research adapter: IndoDataKit × StatCore
 
-IndoDataKit 1.0 series prepares **validated numeric input** for the public StatCore Request JSON contract; StatCore 1.1.2 (Python 3.11+) independently performs the computations. Install it separately (`python -m pip install statcore-labs==1.1.2`). No StatCore import, new core dependency, network call, automatic method selection or inference occurs during preparation. The adapter works on Python 3.10+. This stable version preserves the reviewed seven-method input contract; it does not cover every StatCore method.
+IndoDataKit 1.x prepares **validated numeric input** for the public StatCore Request JSON contract; StatCore 1.1.2 and 1.2.0 (Python 3.11+) independently perform the computations. Install an exact engine version separately (`python -m pip install statcore-labs==1.2.0`). No StatCore import, new core dependency, network call, automatic method selection or inference occurs during preparation. The adapter works on Python 3.10+. This candidate preserves the reviewed seven-method input contract; it does not cover every StatCore method.
 
 ## Methods and selection
 
@@ -57,7 +57,7 @@ Run from the reviewed checkout with StatCore installed: `python examples/researc
 | Jawa Barat | 27 | 23.2222 | 26 | 3–47 |
 | Jawa Tengah | 35 | 16.4571 | 17 | 3–27 |
 
-These counts are based on the reviewed **2025-derived snapshot**, not a claim of current administrative boundaries. See [data sources](../DATA_SOURCES.md). Differences describe reference structure, not a causal or socioeconomic conclusion. The protected 1.0 RC1 BPS live run is historical evidence for the unchanged BPS client, not a new live test of this release.
+These counts are based on the reviewed **2025-derived snapshot**, not a claim of current administrative boundaries. See [data sources](../DATA_SOURCES.md). Differences describe reference structure, not a causal or socioeconomic conclusion. The protected 1.0 RC1 BPS live run is historical evidence only, not a live test of the revised BPS client.
 
 ## Reproduce an existing research artifact
 
@@ -74,7 +74,7 @@ The corresponding Python entry points are
 `research.verify_bundle(source, bundle_path)` and
 `research.verify_files(source, request_path, manifest_path)`. A match
 returns only versions and row counts; inconsistent or malformed artifacts
-fail closed. Manifests from 0.3.0b1, 1.0.0rc1 and 1.0.0 remain supported. Sources are
+fail closed. Manifests from 0.3.0b1, 1.0.0rc1, 1.0.0 and 1.0.1 remain supported with their original `statcore_tested_version: 1.1.2`. New 1.1.0 manifests designate 1.2.0 as the newest reviewed engine. The field is preparation compatibility metadata, not a record of which engine actually computed a result. Retain the independent engine result's provenance and installed version; verification does not rerun inference. Sources are
 compared byte-for-byte by digest, even for unselected columns.
 A coordinated replacement of source, options, request and manifest can
 still pass: verification is reproducibility, not a signature or consent.

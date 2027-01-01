@@ -29,15 +29,15 @@ clean.bps_to_kemendagri("3171")    # '3174'
 
 ## Instalasi
 
-[IndoDataKit 1.0.0 Stable](https://pypi.org/project/indodatakit/1.0.0/) menetapkan kontrak API/CLI mayor stabil pertama. Patch dokumentasi dan metadata 1.0.1 ini mempertahankan mesin pembersihan, data acuan, dependensi, dan klien BPS, dengan kompatibilitas verifikasi eksplisit untuk artefak riset 1.0.0. Untuk versi stabil terbaru yang sudah terbit, jalankan `python -m pip install --upgrade indodatakit`. Untuk mereproduksi contoh rilis ini, gunakan versi tepat di bawah. Rilis sebelumnya tetap tersedia.
+[IndoDataKit 1.0.0 Stable](https://pypi.org/project/indodatakit/1.0.0/) menetapkan kontrak API/CLI mayor stabil pertama. Kandidat 1.1.0 mempertahankan mesin pembersihan dan data acuan, menambahkan interoperabilitas StatCore 1.2.0 dan 1.1.2, verifikasi artefak historis, peringatan presisi BPS, serta anggaran waktu lunak opsional. Publikasi memerlukan validasi rilis baru. Untuk versi stabil terbaru yang sudah terbit, jalankan `python -m pip install --upgrade indodatakit`. Untuk mereproduksi contoh rilis ini, gunakan versi tepat di bawah. Rilis sebelumnya tetap tersedia.
 
 ```bash
-python -m pip install "indodatakit==1.0.1"
+python -m pip install "indodatakit==1.1.0"
 python -m indodatakit --version
 python -m indodatakit region 3171 --system bps
 ```
 
-Hasilnya menampilkan `indodatakit 1.0.1` dan data Jakarta Selatan dengan kode Kemendagri `3174`. Fitur inti hanya membutuhkan pustaka standar Python. Untuk DataFrame, jalankan `python -m pip install "indodatakit[pandas]==1.0.1"`.
+Hasilnya menampilkan `indodatakit 1.1.0` dan data Jakarta Selatan dengan kode Kemendagri `3174`. Fitur inti hanya membutuhkan pustaka standar Python. Untuk DataFrame, jalankan `python -m pip install "indodatakit[pandas]==1.1.0"`.
 
 Python 3.10+ didukung; CI rilis saat ini menguji 3.10, 3.12, 3.13 dan 3.14; integrasi StatCore opsional memerlukan Python 3.11+. Lihat [riwayat rilis](https://pypi.org/project/indodatakit/#history) untuk menginstal versi lama secara eksplisit.
 
@@ -70,10 +70,10 @@ Perintah pertama menampilkan sumber dan checksum untuk 552 pasangan kode BPS ↔
 
 ## Jalankan contoh untuk rilis ini
 
-Skrip dan skema contoh memerlukan berkas sumber yang sesuai. Untuk rilis ini, ambil tag melalui Git atau [unduh ZIP](https://github.com/wauprianto/IndoDataKit/archive/refs/tags/v1.0.1.zip). Jika memakai ZIP, ekstrak lalu mulai dari `python examples/clean_survey.py` di folder yang memuat `pyproject.toml`.
+Skrip dan skema contoh memerlukan berkas sumber yang sesuai. Untuk rilis ini, ambil tag melalui Git atau [unduh ZIP](https://github.com/wauprianto/IndoDataKit/archive/refs/tags/v1.1.0.zip). Jika memakai ZIP, ekstrak lalu mulai dari `python examples/clean_survey.py` di folder yang memuat `pyproject.toml`.
 
 ```bash
-git clone --branch v1.0.1 --depth 1 https://github.com/wauprianto/IndoDataKit.git
+git clone --branch v1.1.0 --depth 1 https://github.com/wauprianto/IndoDataKit.git
 cd IndoDataKit
 python examples/clean_survey.py
 python examples/region_join_audit.py
@@ -94,7 +94,7 @@ indodatakit research survey.csv --method describe --columns amount --rules curre
 statcore run --input request.json
 ```
 
-Instal `statcore-labs==1.1.2` secara terpisah sebelum menjalankan analisis. Baca [panduan penelitian](docs/research.id.md) untuk verifikasi manifest, batasan dan studi kasus wilayah publik.
+Instal `statcore-labs==1.2.0` secara terpisah sebelum menjalankan analisis (1.1.2 juga ditinjau; pertahankan versi mesin yang tepat untuk reproduksibilitas). Baca [panduan penelitian](docs/research.id.md) untuk verifikasi manifest, batasan dan studi kasus wilayah publik.
 
 Verifikasi bundel riset terhadap sumber lokal sebelum menjalankan ulang analisis. Pemeriksaan mereproduksi request dan manifest, bukan membuktikan asal atau validitas statistik.
 
@@ -155,7 +155,7 @@ Lihat panduan untuk pecahan persen dan keluaran Indonesia opsional. Masking buka
 
 ## Pelajari lebih lanjut
 
-- Baca catatan rilis [1.0.1](docs/releases/1.0.1.md), [1.0.0](https://github.com/wauprianto/IndoDataKit/releases/tag/v1.0.0), [0.2.0](https://github.com/wauprianto/IndoDataKit/releases/tag/v0.2.0), [RC1](https://github.com/wauprianto/IndoDataKit/releases/tag/v0.2.0rc1), [Beta 0.2.0b3](docs/releases/0.2.0b3.md), [Research Beta 0.3.0b1](https://pypi.org/project/indodatakit/0.3.0b1/) atau [Alpha 0.1.0](docs/releases/0.1.0.md).
+- Baca catatan rilis [1.1.0](docs/releases/1.1.0.md), [1.0.1](https://github.com/wauprianto/IndoDataKit/releases/tag/v1.0.1), [1.0.0](https://github.com/wauprianto/IndoDataKit/releases/tag/v1.0.0), [0.2.0](https://github.com/wauprianto/IndoDataKit/releases/tag/v0.2.0), [RC1](https://github.com/wauprianto/IndoDataKit/releases/tag/v0.2.0rc1), [Beta 0.2.0b3](docs/releases/0.2.0b3.md), [Research Beta 0.3.0b1](https://pypi.org/project/indodatakit/0.3.0b1/) atau [Alpha 0.1.0](docs/releases/0.1.0.md).
 - Baca [panduan Python, CLI, dan pandas](docs/guide.id.md) atau [versi Inggris](docs/guide.en.md).
 - Jalankan [contoh analisis DataFrame](examples/pandas_survey.py) atau [contoh penguraian tabel BPS sintetis](examples/bps_offline.py).
 - Periksa [versi dan batasan data](DATA_SOURCES.md) sebelum menggabungkan data dari tahun yang berbeda.
