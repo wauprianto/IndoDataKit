@@ -93,7 +93,7 @@ assert frame.loc[0, "provinsi"] == "Jawa Barat"
 print(frame.groupby("provinsi")["nominal"].count())
 ```
 
-For 1.0.0rc1 examples, use the local source build below before publication; once the exact release is listed on PyPI, pin `python -m pip install "indodatakit[pandas]==1.0.0rc1"`. To stay on Alpha, use `python -m pip install "indodatakit[pandas]==0.1.0"`. For a local source build, run `python -m pip install ".[pandas]"` from the repository root.
+For 1.0.0 examples, use the local source build below before publication; once the exact release is listed on PyPI, pin `python -m pip install "indodatakit[pandas]==1.0.0"`. To stay on Alpha, use `python -m pip install "indodatakit[pandas]==0.1.0"`. For a local source build, run `python -m pip install ".[pandas]"` from the repository root.
 
 For your CSV, choose `pd.read_csv(path, dtype="string", keep_default_na=False)`. The result preserves the index and untouched columns. Selected columns use object dtype to keep decimals and `None`. pandas nulls count as missing. The original frame is unchanged.
 
@@ -136,7 +136,7 @@ Levels are `province`, `regency` (including cities), `district` and `village` (i
 
 `datasets.rows(name)` streams string dictionaries and `datasets.load(name)` returns a list. Choose `provinces`, `regencies`, `districts`, `villages`, `crosswalk`, `holidays`, `sample` or `village_label_corrections`. The index is built on the first search at each level. For a single pass over villages use `rows` to save memory.
 
-As introduced in RC1, 1.0.0rc1 preserves the previous spellings of four corrected names as historical aliases. Lookups return the reviewed label and the same code. Always compare the snapshot and source vintage when exchanging data.
+As introduced in RC1, 1.0.0 preserves the previous spellings of four corrected names as historical aliases. Lookups return the reviewed label and the same code. Always compare the snapshot and source vintage when exchanging data.
 
 ```python
 from indodatakit.region import by_code, resolve

@@ -1,6 +1,6 @@
 # Local research adapter: IndoDataKit × StatCore
 
-IndoDataKit 1.0.0rc1 prepares **validated numeric input** for the public StatCore Request JSON contract; StatCore 1.1.2 (Python 3.11+) independently performs the computations. Install it separately (`python -m pip install statcore-labs==1.1.2`). No StatCore import, new core dependency, network call, automatic method selection or inference occurs during preparation. The adapter works on Python 3.10+. This release candidate preserves the reviewed seven-method input contract; it does not cover every StatCore method.
+IndoDataKit 1.0.0 prepares **validated numeric input** for the public StatCore Request JSON contract; StatCore 1.1.2 (Python 3.11+) independently performs the computations. Install it separately (`python -m pip install statcore-labs==1.1.2`). No StatCore import, new core dependency, network call, automatic method selection or inference occurs during preparation. The adapter works on Python 3.10+. This stable version preserves the reviewed seven-method input contract; it does not cover every StatCore method.
 
 ## Methods and selection
 
@@ -57,7 +57,7 @@ Run from the reviewed checkout with StatCore installed: `python examples/researc
 | Jawa Barat | 27 | 23.2222 | 26 | 3–47 |
 | Jawa Tengah | 35 | 16.4571 | 17 | 3–27 |
 
-These counts are based on the reviewed **2025-derived snapshot**, not a claim of current administrative boundaries. See [data sources](../DATA_SOURCES.md). Differences describe reference structure, not a causal or socioeconomic conclusion. Historical BPS live evidence is not a new live BPS test for this candidate.
+These counts are based on the reviewed **2025-derived snapshot**, not a claim of current administrative boundaries. See [data sources](../DATA_SOURCES.md). Differences describe reference structure, not a causal or socioeconomic conclusion. The protected 1.0 RC1 BPS live run is historical evidence for the unchanged BPS client, not a new live test of this release.
 
 ## Reproduce an existing research artifact
 

@@ -1,5 +1,15 @@
 # Changelog / Catatan perubahan
 
+## 1.0.0 — First major stable release
+
+- Promote the reviewed 1.0 RC1 implementation without changes to cleaning, BPS, datasets, research algorithms or dependencies.
+- Freeze the stable public API/CLI compatibility contract and retain replay compatibility with Beta and RC1 artifacts.
+- Finalize bilingual documentation, stable package metadata and exact-version publication guidance. Previous published releases remain immutable.
+
+Rilis mayor stabil pertama mempertahankan implementasi RC1, kontrak kompatibilitas, serta verifikasi manifest lama. Publikasi menunggu persetujuan pemilik dan validasi artefak final.
+
+[Release notes / Catatan rilis](docs/releases/1.0.0.md)
+
 ## 1.0.0rc1 — Compatibility and replay verification
 
 - Freeze the reviewed callable, cleaning-rule and CLI argument compatibility surface from 0.2.0 and 0.3.0b1.

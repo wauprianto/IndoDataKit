@@ -93,7 +93,7 @@ assert frame.loc[0, "provinsi"] == "Jawa Barat"
 print(frame.groupby("provinsi")["nominal"].count())
 ```
 
-Untuk contoh 1.0.0rc1, gunakan instalasi kode sumber sebelum publikasi; setelah versi tercantum di PyPI, pin dengan `python -m pip install "indodatakit[pandas]==1.0.0rc1"`. Jika tetap memakai Alpha, gunakan `python -m pip install "indodatakit[pandas]==0.1.0"`. Untuk instalasi dari kode sumber lokal, jalankan `python -m pip install ".[pandas]"` di folder utama repositori.
+Untuk contoh 1.0.0, gunakan instalasi kode sumber sebelum publikasi; setelah versi tercantum di PyPI, pin dengan `python -m pip install "indodatakit[pandas]==1.0.0"`. Jika tetap memakai Alpha, gunakan `python -m pip install "indodatakit[pandas]==0.1.0"`. Untuk instalasi dari kode sumber lokal, jalankan `python -m pip install ".[pandas]"` di folder utama repositori.
 
 Saat membaca CSV sendiri, gunakan `pd.read_csv(path, dtype="string", keep_default_na=False)`. Hasil mempertahankan indeks dan kolom lain. Kolom yang dibersihkan bertipe object agar dapat menyimpan desimal dan `None`. Nilai null pandas dihitung sebagai data hilang. DataFrame asal tetap utuh.
 
@@ -136,7 +136,7 @@ Gunakan tingkat `province`, `regency` untuk kabupaten/kota, `district` untuk kec
 
 `datasets.rows(name)` membaca satu per satu sebagai kamus berisi teks. `datasets.load(name)` menghasilkan daftar. Pilih `provinces`, `regencies`, `districts`, `villages`, `crosswalk`, `holidays`, `sample`, atau `village_label_corrections`. Indeks dibuat saat tingkat wilayah pertama kali dicari. Gunakan `rows` agar hemat memori saat membaca desa sekali saja.
 
-Seperti pada RC1, versi 1.0.0rc1 mempertahankan ejaan lama dari empat nama yang dikoreksi sebagai alias historis. Pencarian mengembalikan label yang ditinjau dan kode yang sama. Selalu bandingkan snapshot dan periode sumber saat bertukar data.
+Seperti pada RC1, versi 1.0.0 mempertahankan ejaan lama dari empat nama yang dikoreksi sebagai alias historis. Pencarian mengembalikan label yang ditinjau dan kode yang sama. Selalu bandingkan snapshot dan periode sumber saat bertukar data.
 
 ```python
 from indodatakit.region import by_code, resolve

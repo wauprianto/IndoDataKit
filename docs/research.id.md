@@ -1,6 +1,6 @@
 # Adapter penelitian lokal: IndoDataKit × StatCore
 
-IndoDataKit 1.0.0rc1 menyiapkan **masukan numerik tervalidasi** untuk kontrak Request JSON publik StatCore; komputasi dilakukan terpisah oleh StatCore 1.1.2 (Python 3.11+). Instal terpisah (`python -m pip install statcore-labs==1.1.2`). Penyiapan tidak mengimpor StatCore, tidak mengakses jaringan, tidak menambah dependensi inti, dan tidak memilih metode atau menarik inferensi otomatis. Adapter mendukung Python 3.10+. Kandidat rilis ini mempertahankan tujuh metode yang ditinjau, bukan dukungan bagi semua metode StatCore.
+IndoDataKit 1.0.0 menyiapkan **masukan numerik tervalidasi** untuk kontrak Request JSON publik StatCore; komputasi dilakukan terpisah oleh StatCore 1.1.2 (Python 3.11+). Instal terpisah (`python -m pip install statcore-labs==1.1.2`). Penyiapan tidak mengimpor StatCore, tidak mengakses jaringan, tidak menambah dependensi inti, dan tidak memilih metode atau menarik inferensi otomatis. Adapter mendukung Python 3.10+. Versi stabil ini mempertahankan tujuh metode yang ditinjau, bukan dukungan bagi semua metode StatCore.
 
 | Metode | Kolom | Desain data |
 | --- | --- | --- |
