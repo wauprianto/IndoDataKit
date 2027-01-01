@@ -21,15 +21,15 @@ clean.bps_to_kemendagri("3171")    # '3174'
 
 ## Instalasi
 
-**IndoDataKit 0.3.0b1** adalah prarilis integrasi penelitian berbasis [0.2.0 Stable](https://pypi.org/project/indodatakit/0.2.0/). Prarilis ini menambahkan adapter CSV numerik lokal untuk StatCore. Sebelum versi kandidat tercantum di PyPI, instal kode sumber yang ditinjau (`python -m pip install .`). Gunakan pin prarilis di bawah setelah publikasi disetujui. Untuk penggunaan stabil, pilih 0.2.0.
+**IndoDataKit 1.0.0rc1** adalah kandidat rilis 1.0 pertama, berbasis [0.3.0b1 Beta](https://pypi.org/project/indodatakit/0.3.0b1/) dan [0.2.0 Stable](https://pypi.org/project/indodatakit/0.2.0/). Kandidat ini menetapkan kontrak kompatibilitas dan menambahkan verifikasi ulang riset lokal. Sebelum versi kandidat tercantum di PyPI, instal kode sumber yang ditinjau (`python -m pip install .`). Gunakan pin prarilis di bawah setelah publikasi disetujui. Untuk penggunaan stabil, pilih 0.2.0.
 
 ```bash
-python -m pip install "indodatakit==0.3.0b1"
+python -m pip install "indodatakit==1.0.0rc1"
 python -m indodatakit --version
 python -m indodatakit region 3171 --system bps
 ```
 
-Hasilnya menampilkan `indodatakit 0.3.0b1` dan data Jakarta Selatan dengan kode Kemendagri `3174`. Fitur inti hanya membutuhkan pustaka standar Python. Untuk DataFrame, jalankan `python -m pip install "indodatakit[pandas]==0.3.0b1"`.
+Hasilnya menampilkan `indodatakit 1.0.0rc1` dan data Jakarta Selatan dengan kode Kemendagri `3174`. Fitur inti hanya membutuhkan pustaka standar Python. Untuk DataFrame, jalankan `python -m pip install "indodatakit[pandas]==1.0.0rc1"`.
 
 Jika tetap menggunakan [Alpha 0.1.0](https://pypi.org/project/indodatakit/0.1.0/), pilih `python -m pip install "indodatakit==0.1.0"` atau `python -m pip install "indodatakit[pandas]==0.1.0"`. Perintah audit wilayah berikut memerlukan 0.2.0 atau prarilis yang kompatibel.
 
@@ -48,10 +48,10 @@ Perintah pertama menampilkan sumber dan checksum untuk 552 pasangan kode BPS ↔
 
 ## Jalankan contoh untuk rilis ini
 
-Skrip dan skema contoh memerlukan berkas sumber. Gunakan checkout yang telah ditinjau sebelum publikasi; setelah tag rilis ada, ambil tag yang sesuai melalui Git atau [unduh ZIP](https://github.com/wauprianto/IndoDataKit/archive/refs/tags/v0.3.0b1.zip). Jika memakai ZIP, ekstrak lalu mulai dari `python examples/clean_survey.py` di folder yang memuat `pyproject.toml`.
+Skrip dan skema contoh memerlukan berkas sumber. Gunakan checkout yang telah ditinjau sebelum publikasi; setelah tag rilis ada, ambil tag yang sesuai melalui Git atau [unduh ZIP](https://github.com/wauprianto/IndoDataKit/archive/refs/tags/v1.0.0rc1.zip). Jika memakai ZIP, ekstrak lalu mulai dari `python examples/clean_survey.py` di folder yang memuat `pyproject.toml`.
 
 ```bash
-git clone --branch v0.3.0b1 --depth 1 https://github.com/wauprianto/IndoDataKit.git
+git clone --branch v1.0.0rc1 --depth 1 https://github.com/wauprianto/IndoDataKit.git
 cd IndoDataKit
 python examples/clean_survey.py
 python examples/region_join_audit.py
@@ -73,6 +73,15 @@ statcore run --input request.json
 ```
 
 Instal `statcore-labs==1.1.2` secara terpisah sebelum menjalankan analisis. Baca [panduan penelitian](docs/research.id.md) untuk verifikasi manifest, batasan dan studi kasus wilayah publik.
+
+Verifikasi bundel riset terhadap sumber lokal sebelum menjalankan ulang analisis. Pemeriksaan mereproduksi request dan manifest, bukan membuktikan asal atau validitas statistik.
+
+```bash
+indodatakit research survey.csv --method describe --columns amount --rules currency --input-number-format indonesian --output bundle > research.json
+indodatakit research-verify survey.csv --bundle research.json
+```
+
+Lihat [kebijakan kompatibilitas](docs/compatibility.md).
 
 ## Hindari kekeliruan saat menggabungkan data
 
@@ -103,7 +112,7 @@ indodatakit csv src/indodatakit/data/sample.csv cleaned.local.csv --schema examp
 
 Audit menghasilkan kode keluar `1`. Baris data keempat memuat tanggal yang tidak ada, wilayah ambigu, dan nominal berupa teks. Persentase di baris ketiga kosong. Perintah kedua menulis CSV baru dengan mengosongkan sel tersebut dan menampilkan rekap per kolom. Secara bawaan, program berhenti pada kesalahan pertama dan menjaga berkas keluaran sebelumnya tetap utuh.
 
-| Fitur | Cakupan 0.3.0b1 |
+| Fitur | Cakupan 1.0.0rc1 |
 | --- | --- |
 | Angka lokal | Desimal presisi, rupiah, persen, singkatan besaran, dan format tampilan |
 | Tanggal | Format hari-bulan-tahun, nama bulan, WIB/WITA/WIT, libur nasional 2026–2027 dan opsi cuti bersama |
@@ -126,7 +135,7 @@ Lihat panduan untuk pecahan persen dan keluaran Indonesia opsional. Masking buka
 
 ## Pelajari lebih lanjut
 
-- Baca catatan rilis [0.3.0b1](docs/releases/0.3.0b1.md), [0.2.0](https://github.com/wauprianto/IndoDataKit/releases/tag/v0.2.0), [RC1](https://github.com/wauprianto/IndoDataKit/releases/tag/v0.2.0rc1), [Beta 0.2.0b3](docs/releases/0.2.0b3.md) atau [Alpha 0.1.0](docs/releases/0.1.0.md).
+- Baca catatan rilis [1.0.0rc1](docs/releases/1.0.0rc1.md), [0.2.0](https://github.com/wauprianto/IndoDataKit/releases/tag/v0.2.0), [RC1](https://github.com/wauprianto/IndoDataKit/releases/tag/v0.2.0rc1), [Beta 0.2.0b3](docs/releases/0.2.0b3.md), [Research Beta 0.3.0b1](https://pypi.org/project/indodatakit/0.3.0b1/) atau [Alpha 0.1.0](docs/releases/0.1.0.md).
 - Baca [panduan Python, CLI, dan pandas](docs/guide.id.md) atau [versi Inggris](docs/guide.en.md).
 - Jalankan [contoh analisis DataFrame](examples/pandas_survey.py) atau [contoh penguraian tabel BPS sintetis](examples/bps_offline.py).
 - Periksa [versi dan batasan data](DATA_SOURCES.md) sebelum menggabungkan data dari tahun yang berbeda.

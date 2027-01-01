@@ -1,5 +1,14 @@
 # Changelog / Catatan perubahan
 
+## 1.0.0rc1 — Compatibility and replay verification
+
+- Freeze the reviewed callable, cleaning-rule and CLI argument compatibility surface from 0.2.0 and 0.3.0b1.
+- Add local research verification from bundle or separate request/manifest, including replay against original CSV bytes and all preparation options.
+- Preserve the existing cleaner, dataset and BPS client; retain the versioned source and offline validation boundaries.
+- Release candidate only; final 1.0.0 requires a separate acceptance review.
+
+[Release notes / Catatan rilis](docs/releases/1.0.0rc1.md)
+
 ## 0.3.0b1 — Research Integration Beta
 
 - Add an offline bounded CSV-to-StatCore Request JSON adapter for seven methods, explicit selected columns, numeric locale, complete-case policy, and deterministic private source/request manifests.

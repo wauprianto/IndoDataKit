@@ -1,6 +1,6 @@
 # Local research adapter: IndoDataKit × StatCore
 
-IndoDataKit 0.3.0b1 prepares **validated numeric input** for the public StatCore Request JSON contract; StatCore 1.1.2 (Python 3.11+) independently performs the computations. Install it separately (`python -m pip install statcore-labs==1.1.2`). No StatCore import, new core dependency, network call, automatic method selection or inference occurs during preparation. The adapter works on Python 3.10+. This is a beta input contract, not support for every StatCore method.
+IndoDataKit 1.0.0rc1 prepares **validated numeric input** for the public StatCore Request JSON contract; StatCore 1.1.2 (Python 3.11+) independently performs the computations. Install it separately (`python -m pip install statcore-labs==1.1.2`). No StatCore import, new core dependency, network call, automatic method selection or inference occurs during preparation. The adapter works on Python 3.10+. This release candidate preserves the reviewed seven-method input contract; it does not cover every StatCore method.
 
 ## Methods and selection
 
@@ -58,3 +58,23 @@ Run from the reviewed checkout with StatCore installed: `python examples/researc
 | Jawa Tengah | 35 | 16.4571 | 17 | 3–27 |
 
 These counts are based on the reviewed **2025-derived snapshot**, not a claim of current administrative boundaries. See [data sources](../DATA_SOURCES.md). Differences describe reference structure, not a causal or socioeconomic conclusion. Historical BPS live evidence is not a new live BPS test for this candidate.
+
+## Reproduce an existing research artifact
+
+With the original CSV and a saved private bundle, verify every preparation
+field and the canonical request by regenerating them from that source:
+
+```bash
+indodatakit research-verify study.csv --bundle bundle.json
+indodatakit research-verify study.csv --request request.json --manifest manifest.json
+```
+
+The corresponding Python entry points are
+`research.verify_csv(source, request_mapping, manifest_mapping)`,
+`research.verify_bundle(source, bundle_path)` and
+`research.verify_files(source, request_path, manifest_path)`. A match
+returns only versions and row counts; inconsistent or malformed artifacts
+fail closed. The original 0.3.0b1 manifest is supported. Sources are
+compared byte-for-byte by digest, even for unselected columns.
+A coordinated replacement of source, options, request and manifest can
+still pass: verification is reproducibility, not a signature or consent.

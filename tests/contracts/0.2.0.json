@@ -1,0 +1,1818 @@
+{
+  "callables": {
+    "address.Address": [
+      [
+        "normalized",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "rt",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "rw",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "postal_code",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "address.normalize_address": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "address.parse_address": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "bps.BPSClient": [
+      [
+        "api_key",
+        "POSITIONAL_OR_KEYWORD",
+        "None"
+      ],
+      [
+        "lang",
+        "KEYWORD_ONLY",
+        "'ind'"
+      ],
+      [
+        "timeout",
+        "KEYWORD_ONLY",
+        "20"
+      ],
+      [
+        "retries",
+        "KEYWORD_ONLY",
+        "0"
+      ],
+      [
+        "max_retry_wait",
+        "KEYWORD_ONLY",
+        "10"
+      ],
+      [
+        "number_mode",
+        "KEYWORD_ONLY",
+        "'float'"
+      ]
+    ],
+    "bps.BPSClient.data": [
+      [
+        "self",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "variable",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "period",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "domain",
+        "KEYWORD_ONLY",
+        "'0000'"
+      ]
+    ],
+    "bps.BPSClient.data_with_metadata": [
+      [
+        "self",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "variable",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "period",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "domain",
+        "KEYWORD_ONLY",
+        "'0000'"
+      ]
+    ],
+    "bps.BPSClient.domains": [
+      [
+        "self",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "kind",
+        "POSITIONAL_OR_KEYWORD",
+        "'prov'"
+      ],
+      [
+        "page",
+        "KEYWORD_ONLY",
+        "1"
+      ]
+    ],
+    "bps.BPSClient.iter_domains": [
+      [
+        "self",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "kind",
+        "POSITIONAL_OR_KEYWORD",
+        "'prov'"
+      ],
+      [
+        "max_pages",
+        "KEYWORD_ONLY",
+        "100"
+      ],
+      [
+        "max_items",
+        "KEYWORD_ONLY",
+        "100000"
+      ]
+    ],
+    "bps.BPSClient.iter_periods": [
+      [
+        "self",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "variable",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "domain",
+        "KEYWORD_ONLY",
+        "'0000'"
+      ],
+      [
+        "max_pages",
+        "KEYWORD_ONLY",
+        "100"
+      ],
+      [
+        "max_items",
+        "KEYWORD_ONLY",
+        "100000"
+      ]
+    ],
+    "bps.BPSClient.iter_variables": [
+      [
+        "self",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "domain",
+        "POSITIONAL_OR_KEYWORD",
+        "'0000'"
+      ],
+      [
+        "max_pages",
+        "KEYWORD_ONLY",
+        "100"
+      ],
+      [
+        "max_items",
+        "KEYWORD_ONLY",
+        "100000"
+      ]
+    ],
+    "bps.BPSClient.periods": [
+      [
+        "self",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "variable",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "domain",
+        "KEYWORD_ONLY",
+        "'0000'"
+      ],
+      [
+        "page",
+        "KEYWORD_ONLY",
+        "1"
+      ]
+    ],
+    "bps.BPSClient.variables": [
+      [
+        "self",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "domain",
+        "POSITIONAL_OR_KEYWORD",
+        "'0000'"
+      ],
+      [
+        "page",
+        "KEYWORD_ONLY",
+        "1"
+      ]
+    ],
+    "bps.BPSError": [
+      [
+        "message",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "status_code",
+        "KEYWORD_ONLY",
+        "None"
+      ],
+      [
+        "retryable",
+        "KEYWORD_ONLY",
+        "False"
+      ]
+    ],
+    "bps.iter_observations": [
+      [
+        "payload",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "typed",
+        "KEYWORD_ONLY",
+        "False"
+      ]
+    ],
+    "bps.observations": [
+      [
+        "payload",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "typed",
+        "KEYWORD_ONLY",
+        "False"
+      ]
+    ],
+    "clean.address": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "clean.bps_to_kemendagri": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "clean.currency": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "clean.date": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "clean.datetime": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "clean.kemendagri_to_bps": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "clean.mask_email": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "clean.mask_nik": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "clean.mask_phone": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "clean.number": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "clean.percent": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "clean.phone": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "mobile_only",
+        "KEYWORD_ONLY",
+        "False"
+      ]
+    ],
+    "clean.postal_code": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "clean.province": [
+      [
+        "name",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "clean.redact": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "clean.regency": [
+      [
+        "name",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "province",
+        "KEYWORD_ONLY",
+        "None"
+      ]
+    ],
+    "clean.text": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "lowercase",
+        "KEYWORD_ONLY",
+        "False"
+      ],
+      [
+        "remove_urls",
+        "KEYWORD_ONLY",
+        "False"
+      ]
+    ],
+    "clean.yes_no": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "currency.format_number": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "decimals",
+        "KEYWORD_ONLY",
+        "2"
+      ]
+    ],
+    "currency.format_rupiah": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "decimals",
+        "KEYWORD_ONLY",
+        "0"
+      ]
+    ],
+    "currency.parse_machine_number": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "currency.parse_number": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "currency.parse_percent": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "currency.parse_rupiah": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "datasets.load": [
+      [
+        "name",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "datasets.rows": [
+      [
+        "name",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "datasets.village_label_corrections": [],
+    "dates.format_date": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "weekday",
+        "KEYWORD_ONLY",
+        "False"
+      ]
+    ],
+    "dates.parse_date": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "dates.parse_datetime": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "geo.haversine_km": [
+      [
+        "lat1",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "lon1",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "lat2",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "lon2",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "geo.in_indonesia_bbox": [
+      [
+        "lat",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "lon",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "holidays.Holiday": [
+      [
+        "date",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "kind",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "name_id",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "name_en",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "holidays.business_days": [
+      [
+        "start",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "end",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "include_leave",
+        "KEYWORD_ONLY",
+        "False"
+      ]
+    ],
+    "holidays.is_business_day": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "include_leave",
+        "KEYWORD_ONLY",
+        "False"
+      ]
+    ],
+    "holidays.is_holiday": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "include_leave",
+        "KEYWORD_ONLY",
+        "False"
+      ]
+    ],
+    "pandas.clean_dataframe": [
+      [
+        "frame",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "schema",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "errors",
+        "KEYWORD_ONLY",
+        "'raise'"
+      ],
+      [
+        "input_number_format",
+        "KEYWORD_ONLY",
+        "'indonesian'"
+      ],
+      [
+        "max_invalid",
+        "KEYWORD_ONLY",
+        "None"
+      ]
+    ],
+    "pandas.load_dataset": [
+      [
+        "name",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "phone.is_valid_phone": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "mobile_only",
+        "KEYWORD_ONLY",
+        "False"
+      ]
+    ],
+    "phone.local_phone": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "phone.normalize_phone": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "mobile_only",
+        "KEYWORD_ONLY",
+        "False"
+      ]
+    ],
+    "privacy.mask_email": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "privacy.mask_nik": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "privacy.mask_phone": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "privacy.redact": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "reference.audit_regions": [],
+    "reference.dataset_info": [
+      [
+        "name",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "snapshot",
+        "KEYWORD_ONLY",
+        "'indodatakit-regions-2025-r2'"
+      ]
+    ],
+    "reference.diff_snapshots": [
+      [
+        "old_directory",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "new_directory",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "transitions",
+        "KEYWORD_ONLY",
+        "()"
+      ]
+    ],
+    "reference.snapshot_csv_bytes": [
+      [
+        "name",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "snapshot",
+        "KEYWORD_ONLY",
+        "'indodatakit-regions-2025-r2'"
+      ]
+    ],
+    "reference.snapshot_manifest": [
+      [
+        "snapshot",
+        "KEYWORD_ONLY",
+        "'indodatakit-regions-2025-r2'"
+      ]
+    ],
+    "reference.validate_snapshot": [
+      [
+        "directory",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "region.AmbiguousRegionError": [
+      [
+        "candidates",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "region.Region": [
+      [
+        "name",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "level",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "kemendagri",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "bps",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "parent_id",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "region.Region.code": [
+      [
+        "self",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "system",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "region.by_code": [
+      [
+        "code",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "system",
+        "KEYWORD_ONLY",
+        null
+      ]
+    ],
+    "region.children": [
+      [
+        "parent",
+        "POSITIONAL_OR_KEYWORD",
+        "None"
+      ]
+    ],
+    "region.convert_code": [
+      [
+        "code",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "source",
+        "KEYWORD_ONLY",
+        null
+      ],
+      [
+        "target",
+        "KEYWORD_ONLY",
+        null
+      ]
+    ],
+    "region.lineage": [
+      [
+        "region",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "region.normalize_province": [
+      [
+        "name",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "region.normalize_regency": [
+      [
+        "name",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "province",
+        "KEYWORD_ONLY",
+        "None"
+      ]
+    ],
+    "region.resolve": [
+      [
+        "name",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "level",
+        "KEYWORD_ONLY",
+        null
+      ],
+      [
+        "parent",
+        "KEYWORD_ONLY",
+        "None"
+      ]
+    ],
+    "region.search": [
+      [
+        "name",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "level",
+        "KEYWORD_ONLY",
+        null
+      ],
+      [
+        "parent",
+        "KEYWORD_ONLY",
+        "None"
+      ],
+      [
+        "partial",
+        "KEYWORD_ONLY",
+        "False"
+      ]
+    ],
+    "table.CellError": [
+      [
+        "row",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "column",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "rule",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "table.Counts": [
+      [
+        "valid",
+        "POSITIONAL_OR_KEYWORD",
+        "0"
+      ],
+      [
+        "missing",
+        "POSITIONAL_OR_KEYWORD",
+        "0"
+      ],
+      [
+        "invalid",
+        "POSITIONAL_OR_KEYWORD",
+        "0"
+      ],
+      [
+        "invalid_rows",
+        "POSITIONAL_OR_KEYWORD",
+        "<factory>"
+      ]
+    ],
+    "table.InvalidThresholdError": [
+      [
+        "report",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "max_invalid",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "table.Report": [
+      [
+        "rows",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "columns",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "table.Report.as_dict": [
+      [
+        "self",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "table.clean_csv": [
+      [
+        "source",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "destination",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "schema",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "errors",
+        "KEYWORD_ONLY",
+        "'raise'"
+      ],
+      [
+        "delimiter",
+        "KEYWORD_ONLY",
+        "','"
+      ],
+      [
+        "overwrite",
+        "KEYWORD_ONLY",
+        "False"
+      ],
+      [
+        "spreadsheet_safe",
+        "KEYWORD_ONLY",
+        "False"
+      ],
+      [
+        "input_number_format",
+        "KEYWORD_ONLY",
+        "'indonesian'"
+      ],
+      [
+        "output_number_format",
+        "KEYWORD_ONLY",
+        "'machine'"
+      ],
+      [
+        "max_invalid",
+        "KEYWORD_ONLY",
+        "None"
+      ],
+      [
+        "columns",
+        "KEYWORD_ONLY",
+        "None"
+      ]
+    ],
+    "table.clean_records": [
+      [
+        "records",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "schema",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "errors",
+        "KEYWORD_ONLY",
+        "'raise'"
+      ],
+      [
+        "input_number_format",
+        "KEYWORD_ONLY",
+        "'indonesian'"
+      ],
+      [
+        "max_invalid",
+        "KEYWORD_ONLY",
+        "None"
+      ]
+    ],
+    "text.clean_text": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "lowercase",
+        "KEYWORD_ONLY",
+        "False"
+      ],
+      [
+        "remove_urls",
+        "KEYWORD_ONLY",
+        "False"
+      ]
+    ],
+    "text.normalize_yes_no": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "text.tokenize": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "validation.is_valid_email": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "validation.is_valid_nik": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "validation.is_valid_postal_code": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ]
+  },
+  "cli": {
+    "audit": {
+      "delimiter": {
+        "choices": [
+          ",",
+          ";",
+          "|",
+          "tab"
+        ],
+        "default": "','",
+        "flags": [
+          "--delimiter"
+        ],
+        "nargs": null,
+        "required": false
+      },
+      "input_number_format": {
+        "choices": [
+          "indonesian",
+          "machine"
+        ],
+        "default": "'indonesian'",
+        "flags": [
+          "--input-number-format"
+        ],
+        "nargs": null,
+        "required": false
+      },
+      "max_invalid": {
+        "choices": null,
+        "default": "None",
+        "flags": [
+          "--max-invalid"
+        ],
+        "nargs": null,
+        "required": false
+      },
+      "schema": {
+        "choices": null,
+        "default": "None",
+        "flags": [
+          "--schema"
+        ],
+        "nargs": null,
+        "required": true
+      },
+      "source": {
+        "choices": null,
+        "default": "None",
+        "flags": [],
+        "nargs": null,
+        "required": true
+      }
+    },
+    "audit-regions": {},
+    "bps": {
+      "all_pages": {
+        "choices": null,
+        "default": "False",
+        "flags": [
+          "--all-pages"
+        ],
+        "nargs": 0,
+        "required": false
+      },
+      "domain": {
+        "choices": null,
+        "default": "'0000'",
+        "flags": [
+          "--domain"
+        ],
+        "nargs": null,
+        "required": false
+      },
+      "kind": {
+        "choices": [
+          "all",
+          "prov",
+          "kab"
+        ],
+        "default": "None",
+        "flags": [
+          "--kind"
+        ],
+        "nargs": null,
+        "required": false
+      },
+      "lang": {
+        "choices": [
+          "ind",
+          "eng"
+        ],
+        "default": "'ind'",
+        "flags": [
+          "--lang"
+        ],
+        "nargs": null,
+        "required": false
+      },
+      "max_items": {
+        "choices": null,
+        "default": "None",
+        "flags": [
+          "--max-items"
+        ],
+        "nargs": null,
+        "required": false
+      },
+      "max_pages": {
+        "choices": null,
+        "default": "None",
+        "flags": [
+          "--max-pages"
+        ],
+        "nargs": null,
+        "required": false
+      },
+      "max_retry_wait": {
+        "choices": null,
+        "default": "10",
+        "flags": [
+          "--max-retry-wait"
+        ],
+        "nargs": null,
+        "required": false
+      },
+      "model": {
+        "choices": [
+          "domains",
+          "variables",
+          "periods",
+          "data"
+        ],
+        "default": "None",
+        "flags": [],
+        "nargs": null,
+        "required": true
+      },
+      "number_mode": {
+        "choices": [
+          "float",
+          "decimal"
+        ],
+        "default": "'float'",
+        "flags": [
+          "--number-mode"
+        ],
+        "nargs": null,
+        "required": false
+      },
+      "page": {
+        "choices": null,
+        "default": "1",
+        "flags": [
+          "--page"
+        ],
+        "nargs": null,
+        "required": false
+      },
+      "period": {
+        "choices": null,
+        "default": "None",
+        "flags": [
+          "--period"
+        ],
+        "nargs": null,
+        "required": false
+      },
+      "retries": {
+        "choices": null,
+        "default": "0",
+        "flags": [
+          "--retries"
+        ],
+        "nargs": null,
+        "required": false
+      },
+      "timeout": {
+        "choices": null,
+        "default": "20",
+        "flags": [
+          "--timeout"
+        ],
+        "nargs": null,
+        "required": false
+      },
+      "typed_observations": {
+        "choices": null,
+        "default": "False",
+        "flags": [
+          "--typed-observations"
+        ],
+        "nargs": 0,
+        "required": false
+      },
+      "variable": {
+        "choices": null,
+        "default": "None",
+        "flags": [
+          "--variable"
+        ],
+        "nargs": null,
+        "required": false
+      },
+      "with_metadata": {
+        "choices": null,
+        "default": "False",
+        "flags": [
+          "--with-metadata"
+        ],
+        "nargs": 0,
+        "required": false
+      }
+    },
+    "clean": {
+      "rule": {
+        "choices": [
+          "address",
+          "bps_to_kemendagri",
+          "currency",
+          "date",
+          "datetime",
+          "kemendagri_to_bps",
+          "mask_email",
+          "mask_nik",
+          "mask_phone",
+          "number",
+          "percent",
+          "phone",
+          "postal_code",
+          "province",
+          "redact",
+          "regency",
+          "text",
+          "yes_no"
+        ],
+        "default": "None",
+        "flags": [],
+        "nargs": null,
+        "required": true
+      },
+      "value": {
+        "choices": null,
+        "default": "None",
+        "flags": [],
+        "nargs": "?",
+        "required": false
+      }
+    },
+    "csv": {
+      "columns": {
+        "choices": null,
+        "default": "None",
+        "flags": [
+          "--columns"
+        ],
+        "nargs": "+",
+        "required": false
+      },
+      "delimiter": {
+        "choices": [
+          ",",
+          ";",
+          "|",
+          "tab"
+        ],
+        "default": "','",
+        "flags": [
+          "--delimiter"
+        ],
+        "nargs": null,
+        "required": false
+      },
+      "destination": {
+        "choices": null,
+        "default": "None",
+        "flags": [],
+        "nargs": null,
+        "required": true
+      },
+      "errors": {
+        "choices": [
+          "raise",
+          "coerce"
+        ],
+        "default": "'raise'",
+        "flags": [
+          "--errors"
+        ],
+        "nargs": null,
+        "required": false
+      },
+      "input_number_format": {
+        "choices": [
+          "indonesian",
+          "machine"
+        ],
+        "default": "'indonesian'",
+        "flags": [
+          "--input-number-format"
+        ],
+        "nargs": null,
+        "required": false
+      },
+      "max_invalid": {
+        "choices": null,
+        "default": "None",
+        "flags": [
+          "--max-invalid"
+        ],
+        "nargs": null,
+        "required": false
+      },
+      "output_number_format": {
+        "choices": [
+          "machine",
+          "indonesian"
+        ],
+        "default": "'machine'",
+        "flags": [
+          "--output-number-format"
+        ],
+        "nargs": null,
+        "required": false
+      },
+      "overwrite": {
+        "choices": null,
+        "default": "False",
+        "flags": [
+          "--overwrite"
+        ],
+        "nargs": 0,
+        "required": false
+      },
+      "schema": {
+        "choices": null,
+        "default": "None",
+        "flags": [
+          "--schema"
+        ],
+        "nargs": null,
+        "required": true
+      },
+      "source": {
+        "choices": null,
+        "default": "None",
+        "flags": [],
+        "nargs": null,
+        "required": true
+      },
+      "spreadsheet_safe": {
+        "choices": null,
+        "default": "False",
+        "flags": [
+          "--spreadsheet-safe"
+        ],
+        "nargs": 0,
+        "required": false
+      }
+    },
+    "dataset": {
+      "name": {
+        "choices": [
+          "provinces",
+          "regencies",
+          "districts",
+          "villages",
+          "crosswalk",
+          "holidays",
+          "sample",
+          "village_label_corrections"
+        ],
+        "default": "None",
+        "flags": [],
+        "nargs": null,
+        "required": true
+      }
+    },
+    "dataset-info": {
+      "name": {
+        "choices": [
+          "provinces",
+          "regencies",
+          "districts",
+          "villages",
+          "crosswalk",
+          "holidays",
+          "sample",
+          "village_label_corrections"
+        ],
+        "default": "None",
+        "flags": [],
+        "nargs": null,
+        "required": true
+      },
+      "snapshot": {
+        "choices": [
+          "indodatakit-regions-2025-r1",
+          "indodatakit-regions-2025-r2"
+        ],
+        "default": "'indodatakit-regions-2025-r2'",
+        "flags": [
+          "--snapshot"
+        ],
+        "nargs": null,
+        "required": false
+      }
+    },
+    "diff-snapshots": {
+      "new": {
+        "choices": null,
+        "default": "None",
+        "flags": [],
+        "nargs": null,
+        "required": true
+      },
+      "old": {
+        "choices": null,
+        "default": "None",
+        "flags": [],
+        "nargs": null,
+        "required": true
+      },
+      "transitions": {
+        "choices": null,
+        "default": "None",
+        "flags": [
+          "--transitions"
+        ],
+        "nargs": null,
+        "required": false
+      }
+    },
+    "holidays": {
+      "include_leave": {
+        "choices": null,
+        "default": "False",
+        "flags": [
+          "--include-leave"
+        ],
+        "nargs": 0,
+        "required": false
+      },
+      "year": {
+        "choices": null,
+        "default": "None",
+        "flags": [],
+        "nargs": null,
+        "required": true
+      }
+    },
+    "region": {
+      "level": {
+        "choices": [
+          "province",
+          "regency",
+          "district",
+          "village"
+        ],
+        "default": "None",
+        "flags": [
+          "--level"
+        ],
+        "nargs": null,
+        "required": false
+      },
+      "parent": {
+        "choices": null,
+        "default": "None",
+        "flags": [
+          "--parent"
+        ],
+        "nargs": null,
+        "required": false
+      },
+      "partial": {
+        "choices": null,
+        "default": "False",
+        "flags": [
+          "--partial"
+        ],
+        "nargs": 0,
+        "required": false
+      },
+      "query": {
+        "choices": null,
+        "default": "None",
+        "flags": [],
+        "nargs": null,
+        "required": true
+      },
+      "system": {
+        "choices": [
+          "kemendagri",
+          "bps"
+        ],
+        "default": "None",
+        "flags": [
+          "--system"
+        ],
+        "nargs": null,
+        "required": false
+      }
+    },
+    "snapshot-manifest": {
+      "snapshot": {
+        "choices": [
+          "indodatakit-regions-2025-r1",
+          "indodatakit-regions-2025-r2"
+        ],
+        "default": "'indodatakit-regions-2025-r2'",
+        "flags": [
+          "--snapshot"
+        ],
+        "nargs": null,
+        "required": false
+      }
+    },
+    "validate-snapshot": {
+      "directory": {
+        "choices": null,
+        "default": "None",
+        "flags": [],
+        "nargs": null,
+        "required": true
+      }
+    }
+  },
+  "root_exports": [
+    "CellError",
+    "InvalidThresholdError",
+    "Report",
+    "__version__",
+    "clean",
+    "clean_csv",
+    "clean_records",
+    "format_date",
+    "format_number",
+    "format_rupiah",
+    "normalize_phone",
+    "normalize_province",
+    "normalize_regency",
+    "parse_date",
+    "parse_datetime",
+    "parse_number",
+    "parse_percent",
+    "parse_rupiah"
+  ],
+  "rules": {
+    "address": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "bps_to_kemendagri": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "currency": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "date": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "datetime": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "kemendagri_to_bps": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "mask_email": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "mask_nik": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "mask_phone": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "number": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "percent": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "phone": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "mobile_only",
+        "KEYWORD_ONLY",
+        "False"
+      ]
+    ],
+    "postal_code": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "province": [
+      [
+        "name",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "redact": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ],
+    "regency": [
+      [
+        "name",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "province",
+        "KEYWORD_ONLY",
+        "None"
+      ]
+    ],
+    "text": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ],
+      [
+        "lowercase",
+        "KEYWORD_ONLY",
+        "False"
+      ],
+      [
+        "remove_urls",
+        "KEYWORD_ONLY",
+        "False"
+      ]
+    ],
+    "yes_no": [
+      [
+        "value",
+        "POSITIONAL_OR_KEYWORD",
+        null
+      ]
+    ]
+  }
+}
