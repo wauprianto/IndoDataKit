@@ -1,6 +1,6 @@
 # Adapter penelitian lokal: IndoDataKit × StatCore
 
-IndoDataKit 0.3.0b1 menyiapkan **masukan numerik tervalidasi** untuk kontrak Request JSON publik StatCore; komputasi dilakukan terpisah oleh StatCore 1.1.2 (Python 3.11+). Instal terpisah (`python -m pip install statcore-labs==1.1.2`). Penyiapan tidak mengimpor StatCore, tidak mengakses jaringan, tidak menambah dependensi inti, dan tidak memilih metode atau menarik inferensi otomatis. Adapter mendukung Python 3.10+. Kontrak adapter ini beta, bukan dukungan bagi semua metode StatCore.
+IndoDataKit 1.0.0rc1 menyiapkan **masukan numerik tervalidasi** untuk kontrak Request JSON publik StatCore; komputasi dilakukan terpisah oleh StatCore 1.1.2 (Python 3.11+). Instal terpisah (`python -m pip install statcore-labs==1.1.2`). Penyiapan tidak mengimpor StatCore, tidak mengakses jaringan, tidak menambah dependensi inti, dan tidak memilih metode atau menarik inferensi otomatis. Adapter mendukung Python 3.10+. Kandidat rilis ini mempertahankan tujuh metode yang ditinjau, bukan dukungan bagi semua metode StatCore.
 
 | Metode | Kolom | Desain data |
 | --- | --- | --- |
@@ -56,3 +56,21 @@ Dari checkout yang ditinjau dengan StatCore terinstal: `python examples/research
 | Jawa Tengah | 35 | 16,4571 | 17 | 3–27 |
 
 Angka mengacu snapshot turunan 2025, bukan status hukum terkini. Lihat [sumber data](../DATA_SOURCES.md). Bukti BPS live historis RC1 tidak diklaim sebagai uji live baru versi ini.
+
+## Verifikasi ulang artefak riset
+
+Gunakan CSV asli dan bundel privat untuk memeriksa semua parameter
+persiapan dan request kanonik dengan menghitung ulang dari sumber:
+
+```bash
+indodatakit research-verify study.csv --bundle bundle.json
+indodatakit research-verify study.csv --request request.json --manifest manifest.json
+```
+
+API Python: `research.verify_csv(source, request_mapping, manifest_mapping)`,
+`research.verify_bundle(source, bundle_path)`, dan
+`research.verify_files(source, request_path, manifest_path)`. Hasil valid
+berisi versi dan jumlah baris saja. Manifest 0.3.0b1 tetap didukung.
+Perubahan byte sumber, termasuk kolom yang tidak dipilih, terdeteksi.
+Penggantian terkoordinasi seluruh sumber dan artefak tetap dapat lolos;
+ini bukan tanda tangan digital atau bukti persetujuan.

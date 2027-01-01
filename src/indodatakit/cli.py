@@ -54,6 +54,13 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--output", choices=["request", "manifest", "bundle"], default="bundle",
                    help="Request JSON is directly replayable in StatCore; store privately")
 
+    p = sub.add_parser("research-verify", help="Reproduce a saved research request from local CSV")
+    p.add_argument("source")
+    choice = p.add_mutually_exclusive_group(required=True)
+    choice.add_argument("--bundle", help="Saved research bundle JSON")
+    choice.add_argument("--request", help="Saved StatCore request JSON (requires --manifest)")
+    p.add_argument("--manifest", help="Saved research manifest JSON (with --request)")
+
     p = sub.add_parser("region", help="Look up a code or name / Cari wilayah")
     p.add_argument("query")
     group = p.add_mutually_exclusive_group(required=True)
@@ -154,6 +161,15 @@ def main(argv: list[str] | None = None) -> int:
                 print(prepared.manifest_json())
             else:
                 _output({"request": prepared.request, "manifest": prepared.manifest})
+        elif args.command == "research-verify":
+            if args.bundle:
+                if args.manifest is not None:
+                    raise ValueError("--manifest is only for --request")
+                _output(research.verify_bundle(args.source, args.bundle))
+            else:
+                if args.manifest is None:
+                    raise ValueError("--request requires --manifest")
+                _output(research.verify_files(args.source, args.request, args.manifest))
         elif args.command == "region":
             if args.system:
                 if args.partial or args.parent:

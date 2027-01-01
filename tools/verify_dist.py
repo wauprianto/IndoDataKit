@@ -115,6 +115,13 @@ def main():
             "docs/research.en.md",
             "docs/research.id.md",
             "tests/test_v03_research.py",
+            "tests/test_v1_replay.py",
+            "tests/test_v1_contract.py",
+            "tests/contracts/0.2.0.json",
+            "tests/contracts/0.3.0b1.json",
+            "tests/contracts/1.0.0rc1.json",
+            "tools/api_contract.py",
+            "docs/compatibility.md",
             f"docs/releases/{version}.md",
         ):
             require(

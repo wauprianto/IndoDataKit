@@ -215,3 +215,92 @@ def prepare_csv(source: str | Path, *, method: str, columns: Sequence[str],
         "privacy": "private_local_artifacts_not_anonymized",
     }
     return PreparedResearch(request, manifest)
+
+
+def _unique_json_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("Duplicate JSON fields")
+    return result
+
+
+def _read_research_json(path: str | Path) -> dict[str, Any]:
+    """Read a bounded UTF-8 JSON object without echoing any private values."""
+    with Path(path).open("rb") as stream:
+        raw = stream.read(MAX_SOURCE_BYTES + 1)
+    if len(raw) > MAX_SOURCE_BYTES:
+        raise ValueError("Research JSON exceeds 8 MiB")
+    try:
+        result = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=_unique_json_fields)
+        if not isinstance(result, dict):
+            raise ValueError("Expected JSON object")
+        _json(result)  # Reject nonfinite values and non-serializable input.
+    except (ValueError, TypeError, RecursionError, UnicodeError):
+        raise ValueError("Invalid research JSON") from None
+    return result
+
+
+def verify_csv(source: str | Path, request: Mapping[str, Any],
+               manifest: Mapping[str, Any]) -> dict[str, Any]:
+    """Reproduce a saved request from an explicit local CSV and its manifest.
+
+    Supports the current adapter and the released 0.3.0b1 format. Verifies
+    source bytes, selected options, canonical request and all manifest fields
+    against a fresh preparation. Returns only versions and counts, never
+    observations, column names or hashes. A match shows reproducibility, not
+    authorship, authenticity or validity of statistical inference.
+    """
+    try:
+        if not isinstance(request, Mapping) or not isinstance(manifest, Mapping):
+            raise ValueError("Expected request and manifest objects")
+        original_version = manifest.get("indodatakit_version")
+        if original_version not in ("0.3.0b1", "1.0.0rc1", __version__):
+            raise ValueError("Unsupported adapter version")
+        if manifest.get("schema_version") != "1.0" or manifest.get("statcore_tested_version") != STATCORE_VERSION:
+            raise ValueError("Unsupported research contract")
+        cols = manifest["columns"]
+        opts = manifest["options"]
+        if not isinstance(cols, list) or not isinstance(opts, dict):
+            raise ValueError("Invalid preparation parameters")
+        if not all(isinstance(col, dict) and set(col) == {"name", "rule"} for col in cols):
+            raise ValueError("Invalid preparation columns")
+        names = [col["name"] for col in cols]
+        if not all(isinstance(name, str) for name in names):
+            raise ValueError("Invalid preparation columns")
+        if any(key not in {"nan_policy", "alpha", "alternative", "mu"} for key in opts):
+            raise ValueError("Invalid preparation options")
+        grouping = manifest["method"] == "ttest.welch"
+        reproduced = prepare_csv(
+            source, method=manifest["method"], columns=names,
+            rules=dict(zip(names, [col["rule"] for col in cols])),
+            input_number_format=manifest["input_number_format"],
+            group_column=manifest["group_column"],
+            group_labels=manifest["group_labels"] if grouping else None,
+            missing=manifest["missing"], delimiter=manifest["delimiter"], max_rows=manifest["max_rows"],
+            alpha=opts.get("alpha"), alternative=opts.get("alternative"), mu=opts.get("mu"),
+        )
+        expected_manifest = dict(reproduced.manifest, indodatakit_version=original_version)
+        if _json(dict(request)) != reproduced.request_json() or _json(dict(manifest)) != _json(expected_manifest):
+            raise ValueError("Research request or manifest differs from reproduced input")
+    except (KeyError, TypeError, ValueError, ArithmeticError, OverflowError, RecursionError, UnicodeError):
+        raise ValueError("Research verification failed: invalid or inconsistent input") from None
+    return {
+        "valid": True, "schema_version": "1.0",
+        "prepared_with": original_version, "verified_with": __version__,
+        "rows_read": reproduced.manifest["rows_read"],
+        "rows_included": reproduced.manifest["rows_included"],
+        "rows_omitted": reproduced.manifest["rows_omitted"],
+    }
+
+
+def verify_bundle(source: str | Path, bundle: str | Path) -> dict[str, Any]:
+    """Verify a saved UTF-8 bundle from the research command; no network calls."""
+    obj = _read_research_json(bundle)
+    if set(obj) != {"request", "manifest"}:
+        raise ValueError("Expected research request and manifest")
+    return verify_csv(source, obj["request"], obj["manifest"])
+
+
+def verify_files(source: str | Path, request: str | Path, manifest: str | Path) -> dict[str, Any]:
+    """Verify the two-file request/manifest representation."""
+    return verify_csv(source, _read_research_json(request), _read_research_json(manifest))
