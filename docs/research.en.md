@@ -2,7 +2,7 @@
 
 IndoDataKit 1.1.0 prepares numeric inputs for seven StatCore methods offline on Python 3.10+. Preparation does not require StatCore or select a method. To run the analysis, use a separate Python 3.11+ environment with `python -m pip install "indodatakit==1.1.0" "statcore-labs==1.2.0"`.
 
-[Release CI](https://github.com/wauprianto/IndoDataKit/actions/runs/53108255302) tested StatCore 1.1.2 and 1.2.0 separately. StatCore 1.2.1 was released later. The [integration test](../tests/test_v03_research.py) checks the reviewed version list before comparing numerical results. Use a listed version to reproduce the release checks.
+[Release CI](https://github.com/wauprianto/IndoDataKit/actions/runs/53108255302) tested StatCore 1.1.2 and 1.2.0 separately. [Current CI](../.github/workflows/ci.yml) adds 1.2.1 as a post-release check. The [integration test](../tests/test_v03_research.py) checks all seven request types, including both endpoints of the 95% mean interval against SciPy. Keep the 1.1.0 manifest field `statcore_tested_version` at `1.2.0`. Read `provenance.sdk` in each result for the engine that actually ran.
 
 ## Methods and selection
 
