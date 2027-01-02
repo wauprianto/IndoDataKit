@@ -1,18 +1,60 @@
 # IndoDataKit
 
-**Clean Indonesian numbers, check regional codes and audit CSV files offline with Python.**
+<p align="center">
+  <a href="https://github.com/sponsors/wauprianto"><img src="https://raw.githubusercontent.com/wauprianto/IndoDataKit/4e96f1e695164c24899e476c705a5a9b9dfea560/docs/assets/readme/sponsor.svg" width="228" alt="Sponsor @wauprianto on GitHub Sponsors"></a>
+</p>
 
-[![PyPI](https://img.shields.io/pypi/v/indodatakit)](https://pypi.org/project/indodatakit/)
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-326891)](https://pypi.org/project/indodatakit/1.1.0/)
-[![Main branch tests](https://github.com/wauprianto/IndoDataKit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wauprianto/IndoDataKit/actions/workflows/ci.yml)
-[![MIT](https://img.shields.io/badge/license-MIT-16826c)](https://github.com/wauprianto/IndoDataKit/blob/main/LICENSE)
-[![Sponsor Prian](https://img.shields.io/badge/Sponsor-%40wauprianto-bf3989)](https://github.com/sponsors/wauprianto)
+<p align="center">
+  <img src="https://raw.githubusercontent.com/wauprianto/IndoDataKit/4e96f1e695164c24899e476c705a5a9b9dfea560/docs/assets/readme/banner.svg" width="100%" alt="IndoDataKit · BPS 3171 and Kemendagri 3174 both identify South Jakarta.">
+</p>
 
-[**Bahasa Indonesia**](https://github.com/wauprianto/IndoDataKit/blob/main/README.id.md) · [Python, CLI and pandas](https://github.com/wauprianto/IndoDataKit/blob/main/docs/guide.en.md) · [Data sources](https://github.com/wauprianto/IndoDataKit/blob/main/DATA_SOURCES.md) · [Support this work](https://github.com/wauprianto/IndoDataKit/blob/main/docs/support.md)
+<p align="center">
+  <strong><a href="https://github.com/wauprianto/IndoDataKit/blob/main/README.id.md">Bahasa Indonesia</a> · <a href="https://github.com/wauprianto/IndoDataKit/blob/main/docs/guide.en.md">Guide</a> · <a href="https://pypi.org/project/indodatakit/">PyPI</a> · <a href="https://github.com/wauprianto/IndoDataKit/blob/main/DATA_SOURCES.md">Sources</a> · <a href="https://github.com/wauprianto/IndoDataKit/blob/main/docs/research.en.md">Research</a></strong><br>
+  <a href="#interactive-demo">Demo</a> · <a href="#project-impact">Impact</a> · <a href="#real-world-use-cases">Use cases</a> · <a href="#development-roadmap">Roadmap</a> · <a href="#sponsor-wall">Sponsors</a>
+</p>
 
-**What does `3171` mean?** In the bundled reference it means South Jakarta in the BPS system and Central Jakarta in the Kemendagri system. A join on matching digits would silently assign records to the wrong city. IndoDataKit lets you check the code system before you join.
+<p align="center">
+  <a href="https://github.com/wauprianto/IndoDataKit/actions/workflows/ci.yml"><img src="https://github.com/wauprianto/IndoDataKit/actions/workflows/ci.yml/badge.svg?branch=main" alt="GitHub Actions · main" height="20"></a>
+  <a href="https://github.com/wauprianto/IndoDataKit/releases/tag/v1.1.0"><img src="https://raw.githubusercontent.com/wauprianto/IndoDataKit/4e96f1e695164c24899e476c705a5a9b9dfea560/docs/assets/readme/tag-release.svg" alt="Release v1.1.0" height="20"></a>
+  <a href="https://pypi.org/project/indodatakit/"><img src="https://raw.githubusercontent.com/wauprianto/IndoDataKit/4e96f1e695164c24899e476c705a5a9b9dfea560/docs/assets/readme/tag-python.svg" alt="Python 3.10+" height="20"></a>
+  <a href="https://github.com/wauprianto/IndoDataKit/blob/main/LICENSE"><img src="https://raw.githubusercontent.com/wauprianto/IndoDataKit/4e96f1e695164c24899e476c705a5a9b9dfea560/docs/assets/readme/tag-license.svg" alt="License MIT" height="20"></a>
+</p>
 
-The same toolkit parses rupiah, dates and percentages, reports invalid cells and prepares reproducible statistical inputs. The core uses only the Python standard library. Only an explicit call to the optional BPS Web API client needs network access.
+**IndoDataKit** cleans Indonesian numbers, checks regional codes and audits CSV files offline. The core uses only the Python standard library.
+
+## Interactive demo
+
+> [**Open the regional code demo in Colab**](https://colab.research.google.com/github/wauprianto/IndoDataKit/blob/31a4d8c13b5d65a67a1c0be64c3149697ebdcb44/examples/region-demo.ipynb) or [download the bilingual notebook](https://github.com/wauprianto/IndoDataKit/blob/31a4d8c13b5d65a67a1c0be64c3149697ebdcb44/examples/region-demo.ipynb) for Jupyter. Run the cells in order. Try BPS `3171` and then `3273`.
+>
+> The first code needs a different value on a Kemendagri map. South Jakarta becomes `3174`. The second code stays `3273` for Bandung City. The example uses bundled public data and needs no BPS key.
+
+## Project impact
+
+<p align="center">
+  <picture>
+    <source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/wauprianto/IndoDataKit/4e96f1e695164c24899e476c705a5a9b9dfea560/docs/assets/readme/metrics-mobile.svg">
+    <img src="https://raw.githubusercontent.com/wauprianto/IndoDataKit/4e96f1e695164c24899e476c705a5a9b9dfea560/docs/assets/readme/metrics.svg" width="100%" alt="91,599 Region records, 552 Code pairs, 18 Cleaning rules, 7 StatCore methods">
+  </picture>
+</p>
+
+**A join can succeed and still put a survey in the wrong city.** In the [1.1.0 join audit](https://github.com/wauprianto/IndoDataKit/blob/v1.1.0/examples/region_join_audit.py), **174 of 552** BPS codes would select a different region by digits alone. Another 31 have no same-digit match. These counts measure potential mismatches in the 2025-derived reference, which covers provinces and regencies/cities for this comparison. [Check the source periods](https://github.com/wauprianto/IndoDataKit/blob/main/docs/dataset-provenance.md) · [Release evidence](https://github.com/wauprianto/IndoDataKit/blob/main/docs/releases/1.1.0.md)
+
+## Tools and integrations
+
+<p align="center">
+  <a href="https://github.com/wauprianto/IndoDataKit/blob/main/docs/guide.en.md"><img src="https://raw.githubusercontent.com/wauprianto/IndoDataKit/4e96f1e695164c24899e476c705a5a9b9dfea560/docs/assets/readme/tool-py.svg" alt="Python" width="62"></a>
+  <a href="https://github.com/wauprianto/IndoDataKit/blob/main/examples/pandas_survey.py"><img src="https://raw.githubusercontent.com/wauprianto/IndoDataKit/4e96f1e695164c24899e476c705a5a9b9dfea560/docs/assets/readme/tool-grid.svg" alt="pandas" width="62"></a>
+  <a href="https://github.com/wauprianto/IndoDataKit/blob/main/examples/bps_offline.py"><img src="https://raw.githubusercontent.com/wauprianto/IndoDataKit/4e96f1e695164c24899e476c705a5a9b9dfea560/docs/assets/readme/tool-bps.svg" alt="BPS API" width="62"></a>
+  <a href="https://github.com/wauprianto/IndoDataKit/blob/main/docs/research.en.md"><img src="https://raw.githubusercontent.com/wauprianto/IndoDataKit/4e96f1e695164c24899e476c705a5a9b9dfea560/docs/assets/readme/tool-sc.svg" alt="StatCore" width="62"></a>
+</p>
+
+[**Support IndoDataKit**](https://github.com/wauprianto/IndoDataKit/blob/main/docs/support.md) to help maintain regional data checks and bilingual guides, or [contribute a test](https://github.com/wauprianto/IndoDataKit/blob/main/CONTRIBUTING.md).
+
+## Real-world use cases
+
+- **Map survey results.** A row labeled BPS `3171` belongs to South Jakarta. [Check the code system](#check-the-regional-reference) before joining it to a map, or it could land in Central Jakarta.
+- **Review a CSV export.** The [synthetic survey](#audit-a-survey-before-exporting-it) has three invalid cells and one missing percentage. Review them separately before replacing any values.
+- **Compare regions.** [Count districts per regency or city](#work-with-statcore) in the public reference. The median is **26** in West Java and **17** in Central Java. This describes the administrative units in the snapshot.
 
 ## Install 1.1.0
 
@@ -113,8 +155,22 @@ West Java has 27 regencies/cities in this snapshot, with a median of 26 district
 
 The [protected BPS check on 1 January 2027](https://github.com/wauprianto/IndoDataKit/actions/runs/53109902176) verified 34 domain IDs, 10 period IDs and 70 numeric observations on the 1.1.0 commit. Its scope was one run. Catalogs, quotas and service availability can change.
 
-## Support IndoDataKit
+## Development roadmap
 
-[**Sponsor Prian on GitHub**](https://github.com/sponsors/wauprianto) to help review regional data changes, maintain offline tests and write practical guides in English and Indonesian. [See examples of the work](https://github.com/wauprianto/IndoDataKit/blob/main/docs/support.md) or [contribute a synthetic test case](https://github.com/wauprianto/IndoDataKit/blob/main/CONTRIBUTING.md). Share sensitive findings [privately](https://github.com/wauprianto/IndoDataKit/security/policy). Masking alone does not anonymize data.
+These [maintenance priorities](https://github.com/wauprianto/IndoDataKit/blob/main/docs/support.md) are open for review. Scope and timing depend on source availability and testing.
+
+- **Regional data.** Compare newer sources with the [2025 snapshot](https://github.com/wauprianto/IndoDataKit/blob/main/docs/dataset-provenance.md). Record changes in names, codes and reference periods so older analyses can still be reproduced.
+- **CSV and pandas.** Add cases that read exported decimals back in and distinguish invalid cells from missing values.
+- **Research.** Check additional StatCore versions against the [same examples](https://github.com/wauprianto/IndoDataKit/blob/main/docs/research.en.md) and document the tested combinations in both languages.
+
+## Sponsor wall
+
+[**Sponsor IndoDataKit’s maintainer**](https://github.com/sponsors/wauprianto) to help review regional data changes, maintain offline tests and write bilingual guides. We publish a partner’s name or logo here only after the partnership is confirmed and the partner approves public recognition.
+
+<!-- Add confirmed, approved sponsor links and logos here. -->
+
+### Support IndoDataKit
+
+[See examples of the work](https://github.com/wauprianto/IndoDataKit/blob/main/docs/support.md) or [contribute a synthetic test case](https://github.com/wauprianto/IndoDataKit/blob/main/CONTRIBUTING.md). Share sensitive findings [privately](https://github.com/wauprianto/IndoDataKit/security/policy). Masking alone does not anonymize data.
 
 IndoDataKit is independent of BPS and Kemendagri. [MIT license for code](https://github.com/wauprianto/IndoDataKit/blob/main/LICENSE) · [Data attribution and source terms](https://github.com/wauprianto/IndoDataKit/blob/main/DATA_SOURCES.md)

@@ -1,18 +1,60 @@
 # IndoDataKit
 
-**Bersihkan angka Indonesia, periksa kode wilayah, dan audit CSV secara luring dengan Python.**
+<p align="center">
+  <a href="https://github.com/sponsors/wauprianto"><img src="docs/assets/readme/sponsor.svg" width="228" alt="Sponsor @wauprianto on GitHub Sponsors"></a>
+</p>
 
-[![PyPI](https://img.shields.io/pypi/v/indodatakit)](https://pypi.org/project/indodatakit/)
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-326891)](https://pypi.org/project/indodatakit/1.1.0/)
-[![Pengujian cabang utama](https://github.com/wauprianto/IndoDataKit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wauprianto/IndoDataKit/actions/workflows/ci.yml)
-[![MIT](https://img.shields.io/badge/lisensi-MIT-16826c)](LICENSE)
-[![Dukung Prian](https://img.shields.io/badge/Sponsor-%40wauprianto-bf3989)](https://github.com/sponsors/wauprianto)
+<p align="center">
+  <img src="docs/assets/readme/banner-id.svg" width="100%" alt="IndoDataKit · Kode BPS 3171 dan Kemendagri 3174 sama-sama menunjuk Jakarta Selatan.">
+</p>
 
-[**English**](README.md) · [Python, CLI, dan pandas](docs/guide.id.md) · [Sumber data](DATA_SOURCES.md) · [Dukung proyek ini](docs/support.md#bahasa-indonesia)
+<p align="center">
+  <strong><a href="README.md">English</a> · <a href="https://github.com/wauprianto/IndoDataKit/blob/main/docs/guide.id.md">Panduan</a> · <a href="https://pypi.org/project/indodatakit/">PyPI</a> · <a href="https://github.com/wauprianto/IndoDataKit/blob/main/DATA_SOURCES.md">Data</a> · <a href="https://github.com/wauprianto/IndoDataKit/blob/main/docs/research.id.md">Riset</a></strong><br>
+  <a href="#demo-interaktif">Demo</a> · <a href="#dampak-proyek">Dampak</a> · <a href="#studi-kasus">Studi kasus</a> · <a href="#rencana-pengembangan">Rencana</a> · <a href="#sponsor-proyek">Sponsor</a>
+</p>
 
-**Wilayah mana yang dimaksud dengan `3171`?** Dalam data acuan paket ini, kode tersebut berarti Jakarta Selatan di sistem BPS dan Jakarta Pusat di sistem Kemendagri. Menggabungkan tabel berdasarkan kesamaan angka bisa membuat data masuk ke kota yang salah tanpa memunculkan pesan galat. IndoDataKit membantu Anda memeriksa sistem kode sebelum menggabungkan tabel.
+<p align="center">
+  <a href="https://github.com/wauprianto/IndoDataKit/actions/workflows/ci.yml"><img src="https://github.com/wauprianto/IndoDataKit/actions/workflows/ci.yml/badge.svg?branch=main" alt="GitHub Actions · main" height="20"></a>
+  <a href="https://github.com/wauprianto/IndoDataKit/releases/tag/v1.1.0"><img src="docs/assets/readme/tag-release.svg" alt="Release v1.1.0" height="20"></a>
+  <a href="https://pypi.org/project/indodatakit/"><img src="docs/assets/readme/tag-python.svg" alt="Python 3.10+" height="20"></a>
+  <a href="https://github.com/wauprianto/IndoDataKit/blob/main/LICENSE"><img src="docs/assets/readme/tag-license.svg" alt="License MIT" height="20"></a>
+</p>
 
-Anda juga bisa mengolah rupiah, tanggal, dan persentase, menemukan sel bermasalah, serta menyiapkan data analisis yang dapat diperiksa ulang. Fitur inti hanya memakai pustaka standar Python. Akses internet diperlukan saat Anda memanggil klien Web API BPS.
+**IndoDataKit** membantu Anda membersihkan rupiah, memeriksa kode wilayah, dan mengaudit CSV secara luring. Fitur inti hanya memakai pustaka standar Python.
+
+## Demo interaktif
+
+> [**Buka demo kode wilayah di Colab**](https://colab.research.google.com/github/wauprianto/IndoDataKit/blob/31a4d8c13b5d65a67a1c0be64c3149697ebdcb44/examples/region-demo.ipynb) atau [unduh notebook dua bahasa](examples/region-demo.ipynb) untuk Jupyter. Jalankan sel secara berurutan. Coba kode BPS `3171`, lalu ganti dengan `3273`.
+>
+> Pada peta Kemendagri, kode Jakarta Selatan berubah menjadi `3174`, sedangkan kode Kota Bandung tetap `3273`. Contoh ini memakai data publik bawaan tanpa kunci API BPS.
+
+## Dampak proyek
+
+<p align="center">
+  <picture>
+    <source media="(max-width: 640px)" srcset="docs/assets/readme/metrics-id-mobile.svg">
+    <img src="docs/assets/readme/metrics-id.svg" width="100%" alt="91.599 Entri wilayah, 552 Pasangan kode, 18 Aturan pembersihan, 7 Metode StatCore">
+  </picture>
+</p>
+
+**Penggabungan tabel bisa berhasil meski data masuk ke kota yang salah.** [Audit pemetaan versi 1.1.0](https://github.com/wauprianto/IndoDataKit/blob/v1.1.0/examples/region_join_audit.py) menunjukkan bahwa **174 dari 552** kode BPS bisa salah wilayah jika dicocokkan berdasarkan angka saja. Sebanyak 31 kode lainnya tidak memiliki padanan dengan angka yang sama. Angka ini mengukur potensi kesalahan pada pemetaan provinsi dan kabupaten/kota dalam data acuan turunan 2025. [Periode sumber](docs/dataset-provenance.md) · [Bukti rilis](docs/releases/1.1.0.md)
+
+## Alat dan integrasi
+
+<p align="center">
+  <a href="https://github.com/wauprianto/IndoDataKit/blob/main/docs/guide.id.md"><img src="docs/assets/readme/tool-py.svg" alt="Python" width="62"></a>
+  <a href="https://github.com/wauprianto/IndoDataKit/blob/main/examples/pandas_survey.py"><img src="docs/assets/readme/tool-grid.svg" alt="pandas" width="62"></a>
+  <a href="https://github.com/wauprianto/IndoDataKit/blob/main/examples/bps_offline.py"><img src="docs/assets/readme/tool-bps.svg" alt="BPS API" width="62"></a>
+  <a href="https://github.com/wauprianto/IndoDataKit/blob/main/docs/research.id.md"><img src="docs/assets/readme/tool-sc.svg" alt="StatCore" width="62"></a>
+</p>
+
+[**Dukung IndoDataKit**](https://github.com/wauprianto/IndoDataKit/blob/main/docs/support.md#bahasa-indonesia) untuk membantu peninjauan data wilayah dan penulisan panduan dua bahasa. Anda juga bisa [mengirim contoh uji](CONTRIBUTING.md).
+
+## Studi kasus
+
+- **Memetakan hasil survei.** Baris berkode BPS `3171` berasal dari Jakarta Selatan. [Periksa sistem kode](#periksa-data-acuan-wilayah) sebelum menggabungkan tabel dengan peta agar data tidak masuk ke Jakarta Pusat.
+- **Memeriksa berkas CSV.** [Contoh survei sintetis](#audit-survei-sebelum-mengekspor-data) memuat tiga sel tidak valid dan satu persentase kosong. Periksa keduanya secara terpisah sebelum mengganti nilai.
+- **Membandingkan wilayah.** [Hitung jumlah kecamatan per kabupaten/kota](#analisis-dengan-statcore) dari data publik bawaan. Mediannya **26** di Jawa Barat dan **17** di Jawa Tengah. Hasil ini menggambarkan susunan wilayah pada periode acuan.
 
 ## Instalasi 1.1.0
 
@@ -113,8 +155,22 @@ Dalam data ini, Jawa Barat memiliki 27 kabupaten/kota dengan median 26 kecamatan
 
 [Uji BPS terlindungi pada 1 Januari 2027](https://github.com/wauprianto/IndoDataKit/actions/runs/53109902176) memeriksa 34 ID domain, 10 ID periode, dan 70 observasi numerik pada commit 1.1.0. Hasil tersebut berlaku untuk satu kali pengujian. Isi katalog, kuota, dan ketersediaan layanan dapat berubah.
 
-## Dukung IndoDataKit
+## Rencana pengembangan
 
-[**Jadilah sponsor Prian di GitHub**](https://github.com/sponsors/wauprianto) untuk membantu peninjauan perubahan kode wilayah, pemeliharaan pengujian luring, serta penulisan panduan praktis dalam bahasa Indonesia dan Inggris. Lihat [contoh pekerjaan yang bisa didukung](docs/support.md#bahasa-indonesia) atau [sumbangkan contoh uji sintetis](CONTRIBUTING.md). Sampaikan temuan sensitif melalui [jalur privat](SECURITY.md). Penyamaran sebagian data saja tidak menjamin anonimitas.
+[Usulan prioritas](docs/support.md#bahasa-indonesia) berikut masih terbuka untuk ditinjau. Cakupan dan jadwal bergantung pada ketersediaan sumber serta hasil pengujian.
+
+- **Data wilayah.** Bandingkan sumber yang lebih baru dengan [data acuan 2025](docs/dataset-provenance.md). Catat perubahan nama, kode, dan periode agar analisis terdahulu tetap bisa diulang.
+- **CSV dan pandas.** Tambahkan pengujian untuk membaca kembali angka desimal hasil ekspor serta membedakan sel tidak valid dari sel kosong.
+- **Riset.** Uji versi StatCore lainnya dengan [contoh yang sama](docs/research.id.md) dan dokumentasikan kombinasi yang telah diuji dalam dua bahasa.
+
+## Sponsor proyek
+
+[**Dukung pengelola IndoDataKit melalui GitHub Sponsors**](https://github.com/sponsors/wauprianto) untuk membantu peninjauan data wilayah, pemeliharaan pengujian luring, serta penulisan panduan dua bahasa. Nama atau logo mitra hanya ditampilkan setelah kerja sama terkonfirmasi dan mitra menyetujui pencantumannya.
+
+<!-- Tambahkan tautan dan logo mitra di sini setelah mendapat persetujuan. -->
+
+### Dukung IndoDataKit
+
+Lihat [contoh pekerjaan yang bisa didukung](docs/support.md#bahasa-indonesia) atau [sumbangkan contoh uji sintetis](CONTRIBUTING.md). Sampaikan temuan sensitif melalui [jalur privat](SECURITY.md). Penyamaran sebagian data saja tidak menjamin anonimitas.
 
 IndoDataKit dikembangkan secara independen dari BPS dan Kemendagri. [Lisensi MIT untuk kode](LICENSE) · [Atribusi dan ketentuan sumber data](DATA_SOURCES.md)
