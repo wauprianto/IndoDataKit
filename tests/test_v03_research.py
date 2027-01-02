@@ -171,7 +171,10 @@ except ImportError:
 class StatCoreIntegrationTests(unittest.TestCase):
     def test_real_statcore_and_scipy_reference(self):
         from importlib.metadata import version
-        self.assertIn(version("statcore-labs"), research.STATCORE_TESTED_VERSIONS)
+        # Replaying a published manifest must retain its original release baseline.
+        self.assertEqual(research.STATCORE_TESTED_VERSIONS, ("1.1.2", "1.2.0"))
+        engine = version("statcore-labs")
+        self.assertIn(engine, (*research.STATCORE_TESTED_VERSIONS, "1.2.1"))
         with TemporaryDirectory() as tmp:
             source = Path(tmp) / "sample.csv"
             with source.open("w", newline="", encoding="utf-8") as stream:
@@ -184,12 +187,19 @@ class StatCoreIntegrationTests(unittest.TestCase):
                     kwargs = {"group_column": "group", "group_labels": ["A", "B"]} if method == "ttest.welch" else {}
                     r = research.prepare_csv(source, method=method, columns=["x", "y"] if paired else ["x"],
                                              input_number_format="machine", delimiter=";", **kwargs)
+                    self.assertEqual(r.manifest["statcore_tested_version"], "1.2.0")
                     result = run_request(json.loads(r.request_json()))
                     self.assertEqual(result["status"], "ok", result)
+                    self.assertEqual(result["provenance"]["sdk"], engine)
                     if method == "describe":
                         self.assertAlmostEqual(result["details"]["mean"], 3.5)
                     elif method == "ci.mean":
                         self.assertAlmostEqual(result["estimate"]["value"], 3.5)
+                        bounds = stats.t.interval(0.95, df=5, loc=3.5, scale=stats.sem([1, 2, 3, 4, 5, 6]))
+                        interval = result["confidenceInterval"]
+                        self.assertAlmostEqual(interval["level"], 0.95)
+                        self.assertAlmostEqual(interval["low"], bounds[0], places=10)
+                        self.assertAlmostEqual(interval["high"], bounds[1], places=10)
                     elif method == "ttest.one":
                         self.assertAlmostEqual(result["pValue"], stats.ttest_1samp([1,2,3,4,5,6], 0).pvalue)
                     elif method == "ttest.welch":

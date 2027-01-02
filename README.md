@@ -134,7 +134,7 @@ This writes a new file with blanks for missing and invalid cells. Use a fresh ou
 
 ## Work with StatCore
 
-IndoDataKit prepares seven request types. [StatCore](https://github.com/wauprianto/StatCore) performs the analysis separately on Python 3.11+. The [1.1.0 CI run](https://github.com/wauprianto/IndoDataKit/actions/runs/53108255302) tested StatCore **1.1.2 and 1.2.0**. StatCore 1.2.1 is a later patch outside that release matrix. The example pins 1.2.0 so you can reproduce the reviewed combination.
+IndoDataKit prepares seven request types. [StatCore](https://github.com/wauprianto/StatCore) performs the analysis separately on Python 3.11+. The [1.1.0 CI run](https://github.com/wauprianto/IndoDataKit/actions/runs/53108255302) tested StatCore **1.1.2 and 1.2.0**. [Current integration CI](https://github.com/wauprianto/IndoDataKit/blob/main/.github/workflows/ci.yml) also checks StatCore 1.2.1, released later. The example keeps 1.2.0 for reproducing the original release.
 
 From the same checkout, count districts per regency/city using the bundled public reference.
 

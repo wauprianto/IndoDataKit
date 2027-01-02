@@ -6,7 +6,7 @@ The [six stored baselines](../tests/contracts) cover 0.2.0, 0.3.0b1, 1.0.0rc1, 1
 
 - Keep the Python 3.10+ standard-library core. pandas is optional, with
   the existing 2.0 minimum tested alongside newer versions. StatCore 1.1.2 and 1.2.0
-  are separately tested optional Python 3.11+ engines. The [1.1.0 CI matrix](../.github/workflows/ci.yml) stops at StatCore 1.2.0. A newer SDK may run a request without being a tested release combination. See [replay and version metadata](research.en.md).
+  are separately tested optional Python 3.11+ engines. The [1.1.0 release checks](https://github.com/wauprianto/IndoDataKit/actions/runs/53108255302) stop at StatCore 1.2.0. [Current CI](../.github/workflows/ci.yml) also tests 1.2.1. The published manifest baseline remains 1.2.0. See [replay and version metadata](research.en.md).
 - For all releases after 1.0.0, document compatible additions in minor releases and
   fixes in patch releases. For intentional incompatible changes, provide
   a deprecation/migration guide and a new major release. Security fixes
@@ -32,6 +32,6 @@ The [six stored baselines](../tests/contracts) cover 0.2.0, 0.3.0b1, 1.0.0rc1, 1
 
 Kontrak seri 1.x mencakup API Python dan CLI yang terdokumentasi. `python tools/api_contract.py` membandingkan versi terpasang dengan enam acuan, dari 0.2.0 hingga 1.1.0. Perubahan yang tidak kompatibel memerlukan panduan migrasi dan versi mayor baru.
 
-Fitur inti mendukung Python 3.10+ dan berjalan luring tanpa dependensi pihak ketiga. pandas bersifat opsional. Untuk [analisis riset](research.id.md), CI rilis 1.1.0 menguji StatCore 1.1.2 dan 1.2.0 secara terpisah pada Python 3.11+. Versi 1.2.1 berada di luar cakupan pengujian rilis ini. Simpan versi mesin yang dipakai bersama hasil analisis.
+Fitur inti mendukung Python 3.10+ dan berjalan luring tanpa dependensi pihak ketiga. pandas bersifat opsional. Untuk [analisis riset](research.id.md), CI rilis 1.1.0 menguji StatCore 1.1.2 dan 1.2.0 secara terpisah pada Python 3.11+. [CI saat ini](../.github/workflows/ci.yml) juga menguji 1.2.1. Acuan dalam manifest rilis tetap 1.2.0. Simpan versi mesin yang dipakai bersama hasil analisis.
 
 Data acuan memiliki versi sendiri dan BPS adalah layanan eksternal. Verifikasi manifest hanya memeriksa apakah sumber dan pilihan yang sama menghasilkan masukan yang sama. Tinjau asumsi analisis dan persetujuan penggunaan data secara terpisah.
