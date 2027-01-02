@@ -1,0 +1,47 @@
+name: JavaScript SDK candidate
+on:
+  pull_request:
+    paths:
+      - "packages/javascript/**"
+      - "src/indodatakit/**"
+      - "LICENSE"
+      - "licenses/**"
+      - ".github/workflows/js-sdk.yml"
+  push:
+    branches: [main]
+    paths:
+      - "packages/javascript/**"
+      - "src/indodatakit/**"
+      - "LICENSE"
+      - "licenses/**"
+      - ".github/workflows/js-sdk.yml"
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: packages/javascript
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.12"
+      - run: npm test
+      - run: python test/parity.py
+      - name: Install tarball offline and type-check a consumer
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ts" --no-fund --no-audit --ignore-scripts typescript@5.9.3
+          TS_COMPILER="$RUNNER_TEMP/ts/node_modules/.bin/tsc" bash test/pack.sh

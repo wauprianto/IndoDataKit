@@ -57,6 +57,8 @@
 - **Review a CSV export.** The [synthetic survey](#audit-a-survey-before-exporting-it) has three invalid cells and one missing percentage. Review them separately before replacing any values.
 - **Compare regions.** [Count districts per regency or city](#work-with-statcore) in the public reference. The median is **26** in West Java and **17** in Central Java. This describes the administrative units in the snapshot.
 
+The [JavaScript and TypeScript candidate](https://github.com/wauprianto/IndoDataKit/tree/main/packages/javascript) can be built from source. It has not been published to npm.
+
 ## Install 1.1.0
 
 [PyPI](https://pypi.org/project/indodatakit/1.1.0/) · [GitHub release](https://github.com/wauprianto/IndoDataKit/releases/tag/v1.1.0) · [Release notes and checks](https://github.com/wauprianto/IndoDataKit/blob/main/docs/releases/1.1.0.md)
