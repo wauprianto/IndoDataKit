@@ -42,6 +42,8 @@
 
 ## Alat dan integrasi
 
+[Resep conda-forge 1.1.0](https://github.com/conda-forge/staged-recipes/pull/36491) sedang ditinjau. Gunakan PyPI untuk instalasi sampai paket tersedia di kanal tersebut.
+
 <p align="center">
   <a href="https://github.com/wauprianto/IndoDataKit/blob/main/docs/guide.id.md"><img src="docs/assets/readme/tool-py.svg" alt="Python" width="62"></a>
   <a href="https://github.com/wauprianto/IndoDataKit/blob/main/examples/pandas_survey.py"><img src="docs/assets/readme/tool-grid.svg" alt="pandas" width="62"></a>
