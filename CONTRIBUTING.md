@@ -56,6 +56,20 @@ For the core alone use `python -m pip install -e .` and run unittest. Untuk meng
 Contributions are distributed under the [MIT license](LICENSE) subject to the [data notices](DATA_SOURCES.md). Kontribusi menggunakan lisensi MIT dengan memperhatikan ketentuan sumber data.
 
 
+### Optional research checks / Uji riset opsional
+
+Use separate Python 3.11+ environments for the exact StatCore versions in [release CI](.github/workflows/ci.yml). Install IndoDataKit in each environment. Run the following with 1.2.0, then repeat in the second environment with 1.1.2. The integration test checks the version before comparing the seven requests against independent results.
+
+Gunakan dua lingkungan Python 3.11+ dengan IndoDataKit terpasang. Jalankan contoh berikut dengan StatCore 1.2.0, lalu ulangi dengan 1.1.2 di lingkungan kedua. Uji integrasi memeriksa versi lebih dahulu. Untuk versi lain, pisahkan hasil percobaan lokal dari bukti pengujian rilis.
+
+```bash
+python -m pip install "statcore-labs==1.2.0"
+python -m unittest discover -s tests -p test_v03_research.py -v
+python examples/research_region_case.py
+```
+
+See [support priorities and ways to help](docs/support.md) / [Dukungan dan kontribusi](docs/support.md#bahasa-indonesia).
+
 ## Engineering quality / Kualitas engineering
 
 - CI keeps the dependency-free tests and checks the declared pandas minimum (2.0.0

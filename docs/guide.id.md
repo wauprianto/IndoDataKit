@@ -136,7 +136,7 @@ Gunakan tingkat `province`, `regency` untuk kabupaten/kota, `district` untuk kec
 
 `datasets.rows(name)` membaca satu per satu sebagai kamus berisi teks. `datasets.load(name)` menghasilkan daftar. Pilih `provinces`, `regencies`, `districts`, `villages`, `crosswalk`, `holidays`, `sample`, atau `village_label_corrections`. Indeks dibuat saat tingkat wilayah pertama kali dicari. Gunakan `rows` agar hemat memori saat membaca desa sekali saja.
 
-Seperti pada RC1, versi 1.0.0 mempertahankan ejaan lama dari empat nama yang dikoreksi sebagai alias historis. Pencarian mengembalikan label yang ditinjau dan kode yang sama. Selalu bandingkan snapshot dan periode sumber saat bertukar data.
+Versi 1.1.0 mempertahankan ejaan lama dari empat nama yang dikoreksi sebagai alias historis. Pencarian mengembalikan label yang ditinjau dan kode yang sama. Selalu bandingkan snapshot dan periode sumber saat bertukar data.
 
 ```python
 from indodatakit.region import by_code, resolve
@@ -213,7 +213,9 @@ indodatakit bps data --variable 145 --period 100 --number-mode decimal --with-me
 indodatakit bps data --variable 145 --period 100 --number-mode decimal --with-metadata --typed-observations
 ```
 
-Gunakan `data_with_metadata` untuk menyimpan payload hasil decoding asli dan provenance bebas kredensial secara terpisah (sumber, ID, bahasa, waktu, format angka, jumlah kehilangan presisi round-trip float, SHA-256 byte respons, dan atribusi). Digest mengacu pada byte yang diterima, bukan JSON yang diserialisasi ulang. Apabila kedua flag CLI digunakan, keluaran hanya berisi provenance dan observasi bertipe; simpan payload/metadata utuh secara terpisah untuk reproduksibilitas. Validasi live bergantung pada aplikasi terdaftar dan kuota layanan; uji live 1.0 RC1 hanya bukti historis. Klien yang diperbarui memerlukan uji live terlindungi baru sebelum publikasi.
+Gunakan `data_with_metadata` untuk menyimpan payload hasil decoding asli dan provenance bebas kredensial secara terpisah (sumber, ID, bahasa, waktu, format angka, jumlah kehilangan presisi round-trip float, SHA-256 byte respons, dan atribusi). Digest mengacu pada byte yang diterima, bukan JSON yang diserialisasi ulang. Apabila kedua flag CLI digunakan, keluaran hanya berisi provenance dan observasi bertipe; simpan payload/metadata utuh secara terpisah untuk reproduksibilitas.
+
+[Uji BPS 1.1.0 pada 1 Januari 2027](https://github.com/wauprianto/IndoDataKit/actions/runs/53109902176) memeriksa 34 ID domain, 10 ID periode, dan 70 observasi numerik. Hasil ini terbatas pada permintaan saat itu. Periksa katalog, kuota, dan atribusi sebelum mengambil data baru.
 
 ## 6. Terminal
 
