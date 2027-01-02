@@ -1,6 +1,8 @@
 # Adapter penelitian lokal: IndoDataKit × StatCore
 
-IndoDataKit seri 1.x menyiapkan **masukan numerik tervalidasi** untuk kontrak Request JSON publik StatCore; komputasi dilakukan terpisah oleh StatCore 1.1.2 dan 1.2.0 (Python 3.11+). Instal terpisah (`python -m pip install statcore-labs==1.2.0`). Penyiapan tidak mengimpor StatCore, tidak mengakses jaringan, tidak menambah dependensi inti, dan tidak memilih metode atau menarik inferensi otomatis. Adapter mendukung Python 3.10+. Kandidat ini mempertahankan tujuh metode yang ditinjau, bukan dukungan bagi semua metode StatCore.
+IndoDataKit 1.1.0 menyiapkan masukan untuk tujuh metode StatCore secara luring pada Python 3.10+. Penyiapan tidak memerlukan StatCore dan tidak memilih metode secara otomatis. Untuk menjalankan analisis, gunakan lingkungan Python 3.11+ terpisah dengan `python -m pip install "indodatakit==1.1.0" "statcore-labs==1.2.0"`.
+
+[CI rilis](https://github.com/wauprianto/IndoDataKit/actions/runs/53108255302) menguji StatCore 1.1.2 dan 1.2.0 secara terpisah. StatCore 1.2.1 terbit kemudian. [Pengujian integrasi](../tests/test_v03_research.py) memeriksa daftar versi yang ditinjau sebelum membandingkan hasil numerik. Untuk mengulang pengujian rilis, gunakan salah satu versi yang tercantum.
 
 | Metode | Kolom | Desain data |
 | --- | --- | --- |
@@ -14,13 +16,33 @@ Periksa desain sampel, satuan, independensi, pasangan, serta asumsi metode. Peri
 
 ## Contoh CSV sintetis
 
-Gunakan CSV UTF-8 berheader `amount;group` dengan pemisah titik koma untuk angka Indonesia berkoma. Tentukan `--rules number`, `currency` atau `percent` sesuai urutan kolom. Format **machine** memakai titik desimal tanpa pemisah ribuan atau satuan, persen sudah berupa pecahan. Tidak ada tebakan format. Header ambigu, baris rusak, label tak dikenal dan angka invalid selalu ditolak. Hanya nilai kosong pada kolom terpilih dapat dikeluarkan secara eksplisit dengan `--missing omit`. Untuk pasangan, seluruh baris dikeluarkan, bukan hanya satu nilai.
+Simpan data sintetis berikut sebagai `study.csv` berformat UTF-8 di folder kosong. Gunakan titik koma sebagai pemisah kolom agar koma desimal tetap terbaca.
+
+```csv
+amount;group
+Rp81,00;A
+Rp85,00;A
+Rp90,00;A
+Rp87,00;A
+Rp92,00;A
+Rp76,00;B
+Rp79,00;B
+Rp83,00;B
+Rp80,00;B
+Rp85,00;B
+```
+
+Pilih aturan `number`, `currency`, atau `percent` sesuai urutan kolom. Format `machine` memakai titik desimal tanpa pemisah ribuan atau satuan. Persen harus sudah berbentuk pecahan. Penyiapan menolak nilai yang tidak valid, label asing, dan struktur CSV yang rusak. Opsi `--missing omit` hanya mengeluarkan nilai kosong. Untuk pengamatan berpasangan, seluruh pasangan dikeluarkan bersama.
 
 ```bash
 indodatakit research study.csv --method ttest.welch --columns amount --rules currency --group-column group --group-labels A B --delimiter ';' --input-number-format indonesian --output request > request.json
 indodatakit research study.csv --method ttest.welch --columns amount --rules currency --group-column group --group-labels A B --delimiter ';' --input-number-format indonesian --output manifest > manifest.json
+indodatakit research study.csv --method ttest.welch --columns amount --rules currency --group-column group --group-labels A B --delimiter ';' --input-number-format indonesian --output bundle > bundle.json
+indodatakit research-verify study.csv --bundle bundle.json
 statcore run --input request.json
 ```
+
+Periksa hasilnya dengan [contoh Welch StatCore](https://github.com/wauprianto/StatCore/blob/main/docs/tutorial-id.md). Selisih rata-rata A − B adalah Rp6,40 dengan interval kepercayaan 95% sekitar Rp0,636 sampai Rp12,164 dan nilai p dua arah sekitar 0,03377. Satuan rupiah berasal dari CSV dan harus dilaporkan bersama hasil.
 
 `--output bundle` (bawaan) menulis kedua objek JSON. `--output request` menulis bentuk `{method, params}` yang dapat dijalankan StatCore CLI, API, dan format Request Studio. Jangan unggah observasi privat kepada pihak luar. Dalam Python, lakukan penyiapan sekali agar request dan manifest berasal dari snapshot byte yang sama.
 
@@ -55,7 +77,7 @@ Dari checkout yang ditinjau dengan StatCore terinstal: `python examples/research
 | Jawa Barat | 27 | 23,2222 | 26 | 3–47 |
 | Jawa Tengah | 35 | 16,4571 | 17 | 3–27 |
 
-Angka mengacu snapshot turunan 2025, bukan status hukum terkini. Lihat [sumber data](../DATA_SOURCES.md). Bukti BPS live historis RC1 tidak diklaim sebagai uji live baru versi ini.
+Angka mengacu snapshot turunan 2025, bukan status hukum terkini. Lihat [sumber data](../DATA_SOURCES.md). Studi kasus ini berjalan luring. [Uji Web API BPS 1.1.0](releases/1.1.0.md) dilakukan terpisah.
 
 ## Verifikasi ulang artefak riset
 

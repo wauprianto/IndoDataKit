@@ -1,6 +1,8 @@
 # Local research adapter: IndoDataKit × StatCore
 
-IndoDataKit 1.x prepares **validated numeric input** for the public StatCore Request JSON contract; StatCore 1.1.2 and 1.2.0 (Python 3.11+) independently perform the computations. Install an exact engine version separately (`python -m pip install statcore-labs==1.2.0`). No StatCore import, new core dependency, network call, automatic method selection or inference occurs during preparation. The adapter works on Python 3.10+. This candidate preserves the reviewed seven-method input contract; it does not cover every StatCore method.
+IndoDataKit 1.1.0 prepares numeric inputs for seven StatCore methods offline on Python 3.10+. Preparation does not require StatCore or select a method. To run the analysis, use a separate Python 3.11+ environment with `python -m pip install "indodatakit==1.1.0" "statcore-labs==1.2.0"`.
+
+[Release CI](https://github.com/wauprianto/IndoDataKit/actions/runs/53108255302) tested StatCore 1.1.2 and 1.2.0 separately. StatCore 1.2.1 was released later. The [integration test](../tests/test_v03_research.py) checks the reviewed version list before comparing numerical results. Use a listed version to reproduce the release checks.
 
 ## Methods and selection
 
@@ -16,13 +18,33 @@ Never use a statistical test simply because the adapter accepts the shape. Revie
 
 ## Replay a local request (synthetic CSV)
 
-Use a UTF-8 CSV with header `amount,group`. For Indonesian decimals that contain commas use a semicolon-delimited file and pass `--delimiter ';'`. Choose `--rules number`, `currency`, or `percent` in column order. For **machine** format, numeric values are already dot-decimal, ungrouped and without units; percentage columns must already be fractions. No locale inference occurs. Unknown categories, malformed headers/rows and invalid numeric cells always raise; only blank selected values may be omitted explicitly with `--missing omit`. Omitting a paired row removes both values, never one independently.
+Save these synthetic values as UTF-8 `study.csv` in an empty directory. The semicolon separates fields so the decimal comma stays inside the amount.
+
+```csv
+amount;group
+Rp81,00;A
+Rp85,00;A
+Rp90,00;A
+Rp87,00;A
+Rp92,00;A
+Rp76,00;B
+Rp79,00;B
+Rp83,00;B
+Rp80,00;B
+Rp85,00;B
+```
+
+Choose `number`, `currency` or `percent` rules in column order. Machine format expects dot decimals without grouping or units and percentages as fractions. Invalid numbers, unknown labels and malformed rows raise errors. Only blank selected values can be omitted with `--missing omit`. Omission removes whole pairs for paired methods.
 
 ```bash
 indodatakit research study.csv --method ttest.welch --columns amount --rules currency --group-column group --group-labels A B --delimiter ';' --input-number-format indonesian --output request > request.json
 indodatakit research study.csv --method ttest.welch --columns amount --rules currency --group-column group --group-labels A B --delimiter ';' --input-number-format indonesian --output manifest > manifest.json
+indodatakit research study.csv --method ttest.welch --columns amount --rules currency --group-column group --group-labels A B --delimiter ';' --input-number-format indonesian --output bundle > bundle.json
+indodatakit research-verify study.csv --bundle bundle.json
 statcore run --input request.json
 ```
+
+Compare with [StatCore’s Welch example](https://github.com/wauprianto/StatCore/blob/main/docs/community.md). The mean difference A − B is Rp6.40, with a 95% confidence interval of approximately Rp0.636 to Rp12.164 and two-sided p ≈ 0.03377. The units come from the source CSV. Keep them with your report.
 
 `--output bundle` (default) emits both objects as JSON. `--output request` emits the exact `{"method":...,"params":...}` object accepted by StatCore CLI, API and Studio's request format. Do not upload private observations to third parties. When working with local Python, prepare once so request and manifest come from the same byte snapshot:
 
@@ -50,14 +72,14 @@ The adapter parses local numeric strings to Decimal first, converts to float64 o
 
 ## Real public reference-data case study
 
-Run from the reviewed checkout with StatCore installed: `python examples/research_region_case.py`. It counts districts per regency/city using the pinned bundled 2025 r2 reference tables, then executes a separate descriptive request for each province. This represents all regencies/cities in the bundled snapshot, so no population inference is claimed. It does not mix BPS and Kemendagri systems. Provenance includes two source manifests plus hashes of each derived CSV and request. The example emits public aggregate structural counts, not personal survey data.
+Run from the reviewed checkout with StatCore installed: `python examples/research_region_case.py`. It counts districts per regency/city using the pinned bundled 2025 r2 reference tables, then executes separate descriptive requests for West Java and Central Java. This represents all regencies/cities in the bundled snapshot, so no population inference is claimed. It does not mix BPS and Kemendagri systems. Provenance includes two source manifests plus hashes of each derived CSV and request. The example emits public aggregate structural counts, not personal survey data.
 
 | Region | Regency/city count | Mean districts | Median | Min–max |
 | --- | ---: | ---: | ---: | --- |
 | Jawa Barat | 27 | 23.2222 | 26 | 3–47 |
 | Jawa Tengah | 35 | 16.4571 | 17 | 3–27 |
 
-These counts are based on the reviewed **2025-derived snapshot**, not a claim of current administrative boundaries. See [data sources](../DATA_SOURCES.md). Differences describe reference structure, not a causal or socioeconomic conclusion. The protected 1.0 RC1 BPS live run is historical evidence only, not a live test of the revised BPS client.
+These counts are based on the reviewed **2025-derived snapshot**, not a claim of current administrative boundaries. See [data sources](../DATA_SOURCES.md). Differences describe reference structure, not a causal or socioeconomic conclusion. This case study runs offline. The [1.1.0 BPS service check](releases/1.1.0.md) was separate.
 
 ## Reproduce an existing research artifact
 

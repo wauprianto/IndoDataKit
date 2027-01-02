@@ -1,12 +1,8 @@
 # PyPI release checklist / Daftar periksa rilis PyPI
 
-The [1.0.0 Stable](https://pypi.org/project/indodatakit/1.0.0/), [0.2.0 Stable](https://pypi.org/project/indodatakit/0.2.0/), [Alpha 0.1.0](releases/0.1.0.md), [Beta 0.2.0b1](releases/0.2.0b1.md), [Beta 0.2.0b2](releases/0.2.0b2.md), [Beta 0.2.0b3](releases/0.2.0b3.md), and [Research Beta 0.3.0b1](https://pypi.org/project/indodatakit/0.3.0b1/) versions are immutable published releases. Never rerun publication for them. The example below is for the candidate only after explicit owner approval; it is not standing permission to publish.
+**[1.1.0](https://pypi.org/project/indodatakit/1.1.0/) was published on 1 January 2027.** [Tagged verification](https://github.com/wauprianto/IndoDataKit/actions/runs/53111749942) and [publication](https://github.com/wauprianto/IndoDataKit/actions/runs/53115869482) ran separately. See the [release record](releases/1.1.0.md) and [all published versions](https://pypi.org/project/indodatakit/#history). Never move a published tag or repeat a completed upload.
 
-For a new version, confirm the exact SHA, verify the target is absent from PyPI and use only the exact version tag. Review the protected environment tag rule and run `verify` first. The owner approves the push, tag and publication separately. This workflow requires a manual trigger.
-
-[1.0.0 Stable](https://pypi.org/project/indodatakit/1.0.0/), [0.2.0 Stable](https://pypi.org/project/indodatakit/0.2.0/), [Alpha 0.1.0](releases/0.1.0.md), [Beta 0.2.0b1](releases/0.2.0b1.md), [Beta 0.2.0b2](releases/0.2.0b2.md), [Beta 0.2.0b3](releases/0.2.0b3.md), serta [Research Beta 0.3.0b1](https://pypi.org/project/indodatakit/0.3.0b1/) telah diterbitkan dan tidak dapat ditimpa. Jangan memublikasikan versi lama tersebut ulang. Contoh di bawah hanya berlaku setelah pemilik menyetujui kandidat; bukan izin otomatis untuk publikasi.
-
-Untuk versi baru, konfirmasi SHA, pastikan versi target belum ada di PyPI, dan gunakan hanya tag versi yang tepat. Tinjau aturan tag pada environment yang dilindungi dan jalankan mode `verify` terlebih dahulu. Minta persetujuan pemilik secara terpisah untuk push, tag, dan publikasi. Workflow ini hanya berjalan saat dipicu secara manual.
+**Versi 1.1.0 sudah terbit di PyPI.** Gunakan langkah berikut untuk versi baru yang sudah mendapat persetujuan. Perubahan README pada cabang utama tidak mengubah deskripsi di dalam paket yang sudah dirilis.
 
 ## Trusted Publishing
 
@@ -16,42 +12,30 @@ Untuk versi baru, konfirmasi SHA, pastikan versi target belum ada di PyPI, dan g
 | Provider | GitHub Actions |
 | Owner | `wauprianto` |
 | Repository | `IndoDataKit` |
-| Workflow filename | `release.yml` |
+| Workflow filename | [release.yml](../.github/workflows/release.yml) |
 | Environment | `pypi` |
 
 ### English
 
-1. Check the [project](https://pypi.org/pypi/indodatakit/json), [version](https://pypi.org/pypi/indodatakit/1.1.0/json) and [index](https://pypi.org/simple/indodatakit/) again. A 404 does not guarantee name availability. If the project exists, verify ownership before doing anything else. Stop if the target version already exists.
-2. In [GitHub environments](https://github.com/wauprianto/IndoDataKit/settings/environments), retain the protected `pypi` environment, select only a **tag** rule for `v1.1.0` and require the owner's review. Disable bypass. Prevent self-review only if another eligible reviewer can approve. Protect release tags against unauthorized creation or changes. Review the tag rule for each new version.
-3. For a first release, use [PyPI account publishing](https://pypi.org/manage/account/publishing/) to add a pending publisher with the values above. Enter the filename alone. A pending publisher does not reserve the name. For an existing project you own, use its Publishing settings instead. No PyPI API token or repository secret is needed.
-4. After the approved push and merge, check CI for the new commit. Retain the [1.0 RC1 BPS live evidence](https://github.com/wauprianto/IndoDataKit/actions/runs/53092057407) (not a new live run); if any BPS implementation, data or smoke workflow changes, run the protected live verification on the exact new main commit and remove the temporary key. Confirm the adapter integration and numeric tests on the exact new candidate. Run **PyPI release** in `verify` mode on `main`. Review the resulting wheel, sdist and SHA-256 values. After separate approval, tag that exact reviewed commit `v1.1.0`. Run verification again on the tag.
-5. Only with publication approval, dispatch `publish` on that tag. Check the commit and the build summary for this run before approving the environment. The publish job downloads this run's verified artifact by ID, without rebuilding. Only that job requests an OIDC token.
-6. Check both files, project links, attestations and hashes on PyPI against the publishing run. In a fresh environment run the installation checks below. If only one upload succeeded, inspect PyPI before retrying. Never replace a published file or move the tag.
+1. Check the [project metadata](https://pypi.org/pypi/indodatakit/json), version history and [index](https://pypi.org/simple/indodatakit/). Verify ownership and stop if the intended version is present. Check version pins, bilingual examples, data notices and package links against the proposed tag.
+2. Confirm the trusted publisher matches the table. Use the existing project's publishing settings. Check [environment protection](https://github.com/wauprianto/IndoDataKit/settings/environments), owner review and protection of release tags. Restrict publication to the exact approved tag. No long-lived API token is needed.
+3. After the approved push and merge, confirm all CI checks on the exact main commit, including integration with each documented StatCore version. If BPS code, data or the smoke workflow changed, repeat the protected BPS check on that commit and remove the temporary key. The [1.1.0 BPS run](https://github.com/wauprianto/IndoDataKit/actions/runs/53109902176) applies only to that revision.
+4. Run **PyPI release** manually in `verify` mode on main. Check the SHA, wheel, source archive, digests and package tests. After separate owner approval, tag that exact commit and repeat verification on the tag. In verify mode a skipped publish job is expected.
+5. Only with separate publication approval, run `publish` on the reviewed new tag. Check that run's commit and build summary before approving its deployment to the protected environment. The publish job downloads the same run's checked artifact by ID. Only this job can request an OIDC token.
+6. Compare the two published files, hashes, links and attestations against the approved run. Install from PyPI in a clean environment. If one file is missing, inspect the registry and obtain a recovery decision before retrying. Fix shipped metadata in a future release.
 
 ### Bahasa Indonesia
 
-1. Periksa kembali [proyek](https://pypi.org/pypi/indodatakit/json), [versi](https://pypi.org/pypi/indodatakit/1.1.0/json), dan [indeks](https://pypi.org/simple/indodatakit/). Respons 404 belum menjamin nama bisa dipakai. Jika proyek muncul, pastikan akun pemiliknya benar. Hentikan proses jika versi target sudah ada.
-2. Di [pengaturan GitHub](https://github.com/wauprianto/IndoDataKit/settings/environments), pertahankan environment `pypi` yang dilindungi. Izinkan hanya aturan **tag** `v1.1.0`, wajibkan tinjauan pemilik, dan nonaktifkan opsi melewati persetujuan. Aktifkan pencegahan tinjauan sendiri hanya bila ada peninjau lain yang berwenang. Lindungi tag rilis dari pembuatan atau perubahan tanpa izin. Perbarui aturan tag untuk versi berikutnya.
-3. Untuk penerbitan pertama, tambahkan *pending publisher* di [pengaturan akun PyPI](https://pypi.org/manage/account/publishing/) sesuai tabel. Isi nama berkas saja. Pendaftaran ini tidak memesan nama proyek. Jika proyek sudah ada dan milik Anda, gunakan pengaturan Publishing proyek tersebut. Tidak perlu menyimpan token API PyPI di GitHub.
-4. Setelah push dan merge disetujui, periksa CI commit baru. Pertahankan [bukti BPS live 1.0 RC1](https://github.com/wauprianto/IndoDataKit/actions/runs/53092057407) sebagai bukti historis (bukan uji live baru); bila implementasi BPS, data, atau workflow pengujian berubah, jalankan uji live terlindungi pada commit main baru dan hapus secret uji. Validasi integrasi adapter dan pengujian numerik pada kandidat baru yang tepat. Jalankan **PyPI release** dalam mode `verify` pada `main`. Tinjau wheel, arsip sumber, dan SHA-256. Setelah tag disetujui, beri tag `v1.1.0` pada commit yang sudah ditinjau. Ulangi verifikasi pada tag.
-5. Setelah publikasi disetujui, jalankan mode `publish` pada tag tersebut. Periksa commit dan ringkasan build pada eksekusi ini sebelum menyetujui deployment. Job publikasi mengunduh artefak yang sudah diuji berdasarkan ID tanpa membangun ulang. Hanya job tersebut yang dapat meminta token OIDC.
-6. Cocokkan kedua berkas, tautan proyek, bukti asal paket, dan hash PyPI dengan eksekusi publikasi. Uji instalasi di lingkungan baru. Jika hanya satu unggahan berhasil, periksa status PyPI sebelum mencoba kembali. Jangan mengganti berkas yang telah terbit atau memindahkan tag.
+1. Periksa [metadata](https://pypi.org/pypi/indodatakit/json), riwayat versi, [indeks PyPI](https://pypi.org/simple/indodatakit/), dan kepemilikan proyek. Hentikan proses jika versi target sudah terbit. Cocokkan versi instalasi, contoh dua bahasa, atribusi data, dan tautan dengan tag yang diusulkan.
+2. Cocokkan konfigurasi Trusted Publishing dengan tabel. Pastikan perlindungan environment `pypi`, tinjauan pemilik, dan proteksi tag tetap berlaku. Izinkan hanya tag yang disetujui. Jangan menambahkan token API jangka panjang.
+3. Setelah push dan merge disetujui, periksa seluruh CI pada commit main yang sama, termasuk setiap versi integrasi StatCore. Bila implementasi BPS, data, atau alur uji berubah, ulangi pengujian BPS terlindungi pada commit baru dan hapus kunci sementara. Hasil lama hanya berlaku untuk revisi yang diuji.
+4. Jalankan **PyPI release** secara manual dalam mode `verify` di main. Tinjau SHA, wheel, arsip sumber, hash, dan hasil uji paket. Setelah mendapat persetujuan terpisah, beri tag pada commit itu dan ulangi verifikasi pada tag. Pada mode ini langkah publikasi memang dilewati.
+5. Jalankan `publish` pada tag baru hanya dengan persetujuan publikasi. Periksa commit dan ringkasan build sebelum menyetujui environment. Hanya job publikasi yang dapat meminta token OIDC. Job tersebut mengambil artefak berdasarkan ID dari eksekusi yang sama.
+6. Cocokkan kedua berkas, hash, tautan, dan bukti asal paket. Uji instalasi dalam lingkungan baru. Jika satu berkas belum terunggah, periksa keadaan registry dan putuskan langkah pemulihan dahulu. Perbaikan metadata paket yang sudah terbit masuk ke rilis berikutnya.
 
-## Verification only / Verifikasi saja
+## Verify the published package / Periksa paket yang sudah terbit
 
-Run from the repository after the workflow reaches the default branch. Jalankan dari repositori setelah workflow tersedia di cabang utama.
-
-```bash
-gh workflow run release.yml --ref main -f mode=verify
-```
-
-## Approved publication only / Hanya setelah publikasi disetujui
-
-```bash
-gh workflow run release.yml --ref v1.1.0 -f mode=publish
-```
-
-## After publication / Setelah terbit
+Use a fresh Python 3.10+ environment. These commands only install and inspect 1.1.0. Jalankan perintah berikut dalam lingkungan Python 3.10+ yang baru untuk memeriksa 1.1.0.
 
 ```bash
 python -m pip install --no-cache-dir --index-url https://pypi.org/simple "indodatakit==1.1.0"
@@ -61,4 +45,4 @@ python -m pip install --index-url https://pypi.org/simple "indodatakit[pandas]==
 python -m pip check
 ```
 
-[PyPI pending publishers](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/) · [OIDC](https://docs.pypi.org/trusted-publishers/using-a-publisher/) · [GitHub environment protection](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)
+[PyPI Trusted Publishing](https://docs.pypi.org/trusted-publishers/) · [OIDC](https://docs.pypi.org/trusted-publishers/using-a-publisher/) · [GitHub environment protection](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)

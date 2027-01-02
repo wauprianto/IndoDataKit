@@ -68,6 +68,8 @@ The new snapshot `indodatakit-regions-2025-r2` retains all 91,599 administrative
 
 Snapshot r2 mempertahankan seluruh kode administratif dan pasangan pemetaan r1. Hanya empat label nama desa/kelurahan yang dikoreksi berdasarkan dokumen resmi 2025; nama lama tetap dapat dicari sebagai alias. Pemeriksaan header BPS 135/2026 memberikan bukti tambahan untuk 552 kode BPS tingkat provinsi/kabupaten/kota, bukan sertifikasi relasi resmi BPS–Kemendagri atau pembaruan otomatis batas wilayah. Ketentuan lisensi dan atribusi sebelumnya tetap berlaku.
 
-## 1.1.0 candidate snapshot review
+## 1.1.0 snapshot review / Pemeriksaan data 1.1.0
 
-The bundled 2025-derived r2 snapshot and crosswalk are unchanged from 1.0.1. Local integrity verification checks the recorded digests, not current legal boundaries; the historical BPS live test does not certify the present data. No new year or source revision is claimed.
+The bundled 2025-derived r2 snapshot and crosswalk are unchanged from 1.0.1. Local checks compare recorded digests and internal relationships. The [BPS service check for 1.1.0](https://github.com/wauprianto/IndoDataKit/actions/runs/53109902176) covered a bounded sample of API responses. It cannot establish legal boundaries or refresh these offline tables.
+
+Versi 1.1.0 memakai data wilayah r2 dan pemetaan kode yang sama dengan 1.0.1. Uji Web API BPS tidak memperbarui data luring atau menetapkan batas administrasi terkini. Lihat [asal data dan cakupan pemeriksaan](docs/dataset-provenance.md).

@@ -1,11 +1,15 @@
 # Changelog / Catatan perubahan
 
-## 1.1.0 — Research and BPS reliability candidate
+## 1.1.0 — Research and BPS reliability (2027-01-01)
+
+[PyPI](https://pypi.org/project/indodatakit/1.1.0/) · [GitHub release](https://github.com/wauprianto/IndoDataKit/releases/tag/v1.1.0) · [Publication run](https://github.com/wauprianto/IndoDataKit/actions/runs/53115869482)
 
 - Independently test StatCore 1.1.2 and 1.2.0 against the same seven research methods; keep all historical manifest fields verifiable.
 - Warn on decimal round-trip loss in BPS float mode, including underflow, while preserving raw JSON types; record a loss count in retrieval metadata.
 - Add an optional soft request time budget across retries and response reads; hard external timeouts remain necessary.
 - Preserve the bundled historical 2025-derived reference and crosswalk bytes. No freshness certification is implied.
+
+Rilis ini menambah cakupan uji integrasi riset, peringatan presisi desimal, dan batas waktu lunak untuk permintaan BPS. Data acuan wilayah tetap sama.
 
 [Release notes / Catatan rilis](docs/releases/1.1.0.md)
 

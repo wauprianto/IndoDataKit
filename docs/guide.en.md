@@ -136,7 +136,7 @@ Levels are `province`, `regency` (including cities), `district` and `village` (i
 
 `datasets.rows(name)` streams string dictionaries and `datasets.load(name)` returns a list. Choose `provinces`, `regencies`, `districts`, `villages`, `crosswalk`, `holidays`, `sample` or `village_label_corrections`. The index is built on the first search at each level. For a single pass over villages use `rows` to save memory.
 
-As introduced in RC1, 1.0.0 preserves the previous spellings of four corrected names as historical aliases. Lookups return the reviewed label and the same code. Always compare the snapshot and source vintage when exchanging data.
+Version 1.1.0 preserves the previous spellings of four corrected names as historical aliases. Lookups return the reviewed label and the same code. Always compare the snapshot and source vintage when exchanging data.
 
 ```python
 from indodatakit.region import by_code, resolve
@@ -213,7 +213,9 @@ indodatakit bps data --variable 145 --period 100 --number-mode decimal --with-me
 indodatakit bps data --variable 145 --period 100 --number-mode decimal --with-metadata --typed-observations
 ```
 
-Use `data_with_metadata` to retain the original decoded payload and separate credential-free provenance (source, IDs, language, timestamp, number mode, float round-trip-loss count, response byte SHA-256 and attribution). The digest is for received bytes, not re-serialized JSON. With both CLI flags the output contains provenance and typed observations only; keep raw payload/metadata separately for reproducibility. Live validation depends on the registered service and its quotas; the 1.0 RC1 live run is historical evidence only. The revised client requires a fresh protected live check before publishing.
+Use `data_with_metadata` to retain the original decoded payload and separate credential-free provenance (source, IDs, language, timestamp, number mode, float round-trip-loss count, response byte SHA-256 and attribution). The digest is for received bytes, not re-serialized JSON. With both CLI flags the output contains provenance and typed observations only; keep raw payload/metadata separately for reproducibility.
+
+[The 1.1.0 BPS check on 1 January 2027](https://github.com/wauprianto/IndoDataKit/actions/runs/53109902176) covered 34 domain IDs, 10 period IDs and 70 numeric observations. It describes the requests made that day. Check current catalogs, quotas and attribution before a new retrieval.
 
 ## 6. Command line
 
