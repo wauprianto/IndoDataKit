@@ -16,6 +16,7 @@
 <p align="center">
   <a href="https://github.com/wauprianto/IndoDataKit/actions/workflows/ci.yml"><img src="https://github.com/wauprianto/IndoDataKit/actions/workflows/ci.yml/badge.svg?branch=main" alt="GitHub Actions · main" height="20"></a>
   <a href="https://github.com/wauprianto/IndoDataKit/releases/tag/v1.1.0"><img src="docs/assets/readme/tag-release.svg" alt="Release v1.1.0" height="20"></a>
+  <a href="https://doi.org/10.5281/zenodo.25890532"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25890532.svg" alt="Zenodo DOI 10.5281/zenodo.25890532" height="20"></a>
   <a href="https://pypi.org/project/indodatakit/"><img src="docs/assets/readme/tag-python.svg" alt="Python 3.10+" height="20"></a>
   <a href="https://github.com/wauprianto/IndoDataKit/blob/main/LICENSE"><img src="docs/assets/readme/tag-license.svg" alt="License MIT" height="20"></a>
 </p>
@@ -154,6 +155,10 @@ Dalam data ini, Jawa Barat memiliki 27 kabupaten/kota dengan median 26 kecamatan
 | Meninjau pembaruan | [Kompatibilitas](docs/compatibility.md) · [Catatan perubahan](CHANGELOG.md) · [Publikasi PyPI](https://github.com/wauprianto/IndoDataKit/actions/runs/53115869482) |
 
 [Uji BPS terlindungi pada 1 Januari 2027](https://github.com/wauprianto/IndoDataKit/actions/runs/53109902176) memeriksa 34 ID domain, 10 ID periode, dan 70 observasi numerik pada commit 1.1.0. Hasil tersebut berlaku untuk satu kali pengujian. Isi katalog, kuota, dan ketersediaan layanan dapat berubah.
+
+## Mengutip IndoDataKit
+
+Untuk versi **1.1.0**, gunakan DOI [10.5281/zenodo.25890532](https://doi.org/10.5281/zenodo.25890532). Jika analisis memakai kode wilayah, cantumkan juga versi data acuan dan periodenya. Lihat [format sitasi](https://github.com/wauprianto/IndoDataKit/blob/main/CITATION.cff), [cara memeriksa arsip](https://github.com/wauprianto/IndoDataKit/blob/main/docs/zenodo.md) dan [sumber data](https://github.com/wauprianto/IndoDataKit/blob/main/DATA_SOURCES.md).
 
 ## Rencana pengembangan
 
