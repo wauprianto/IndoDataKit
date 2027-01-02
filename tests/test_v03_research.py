@@ -174,7 +174,7 @@ class StatCoreIntegrationTests(unittest.TestCase):
         # Replaying a published manifest must retain its original release baseline.
         self.assertEqual(research.STATCORE_TESTED_VERSIONS, ("1.1.2", "1.2.0"))
         engine = version("statcore-labs")
-        self.assertIn(engine, (*research.STATCORE_TESTED_VERSIONS, "1.2.1"))
+        self.assertIn(engine, (*research.STATCORE_TESTED_VERSIONS, "1.2.1", "1.2.3"))
         with TemporaryDirectory() as tmp:
             source = Path(tmp) / "sample.csv"
             with source.open("w", newline="", encoding="utf-8") as stream:
@@ -188,7 +188,16 @@ class StatCoreIntegrationTests(unittest.TestCase):
                     r = research.prepare_csv(source, method=method, columns=["x", "y"] if paired else ["x"],
                                              input_number_format="machine", delimiter=";", **kwargs)
                     self.assertEqual(r.manifest["statcore_tested_version"], "1.2.0")
-                    result = run_request(json.loads(r.request_json()))
+                    request = json.loads(r.request_json())
+                    manifest = json.loads(r.manifest_json())
+                    result = run_request(request)
+                    verified = research.verify_csv(source, request, manifest)
+                    self.assertTrue(verified["valid"])
+                    self.assertEqual(verified["rows_included"], 6)
+                    self.assertEqual(manifest["statcore_tested_version"], "1.2.0")
+                    if engine != "1.2.0":
+                        with self.assertRaises(ValueError):
+                            research.verify_csv(source, request, {**manifest, "statcore_tested_version": engine})
                     self.assertEqual(result["status"], "ok", result)
                     self.assertEqual(result["provenance"]["sdk"], engine)
                     if method == "describe":

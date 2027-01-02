@@ -74,10 +74,10 @@ jobs:
       - run: python examples/bps_offline.py
       - run: python examples/region_join_audit.py
       - run: python -m indodatakit audit-regions
-      - name: Check StatCore 1.1.2, 1.2.0 and 1.2.1 against SciPy (optional integration)
+      - name: Check StatCore 1.1.2, 1.2.0, 1.2.1 and 1.2.3 against SciPy (optional integration)
         run: |
           set -e
-          for engine in 1.1.2 1.2.0 1.2.1; do
+          for engine in 1.1.2 1.2.0 1.2.1 1.2.3; do
             python -m pip install "statcore-labs==$engine"
             python -m pip check
             python -c "from importlib.metadata import version; from statcore_labs import run_request; assert version('statcore-labs') == '$engine'"

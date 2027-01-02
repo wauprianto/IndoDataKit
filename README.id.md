@@ -134,7 +134,7 @@ Gunakan nama berkas keluaran baru. Perintah ini mengosongkan sel yang hilang ata
 
 ## Analisis dengan StatCore
 
-IndoDataKit menyiapkan masukan untuk tujuh metode. [StatCore](https://github.com/wauprianto/StatCore) menjalankan analisis secara terpisah dengan Python 3.11+. [CI rilis 1.1.0](https://github.com/wauprianto/IndoDataKit/actions/runs/53108255302) menguji StatCore **1.1.2 dan 1.2.0**. [CI integrasi saat ini](https://github.com/wauprianto/IndoDataKit/blob/main/.github/workflows/ci.yml) juga menguji StatCore 1.2.1 yang terbit kemudian. Contoh berikut tetap memakai 1.2.0 agar pengujian rilis awal dapat diulang.
+IndoDataKit menyiapkan masukan untuk tujuh metode. [StatCore](https://github.com/wauprianto/StatCore) menjalankan analisis secara terpisah dengan Python 3.11+. [CI rilis 1.1.0](https://github.com/wauprianto/IndoDataKit/actions/runs/53108255302) menguji StatCore **1.1.2 dan 1.2.0**. [CI integrasi saat ini](https://github.com/wauprianto/IndoDataKit/blob/main/.github/workflows/ci.yml) juga menguji StatCore 1.2.1 dan 1.2.3 yang terbit kemudian. Contoh berikut tetap memakai 1.2.0 agar pengujian rilis awal dapat diulang.
 
 Dari folder yang sama, hitung jumlah kecamatan per kabupaten/kota berdasarkan data acuan publik yang disertakan.
 
