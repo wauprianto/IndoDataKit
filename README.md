@@ -42,6 +42,8 @@
 
 ## Tools and integrations
 
+The [conda-forge recipe for 1.1.0](https://github.com/conda-forge/staged-recipes/pull/36491) is under review. Use PyPI for installation until a channel build is available.
+
 <p align="center">
   <a href="https://github.com/wauprianto/IndoDataKit/blob/main/docs/guide.en.md"><img src="https://raw.githubusercontent.com/wauprianto/IndoDataKit/4e96f1e695164c24899e476c705a5a9b9dfea560/docs/assets/readme/tool-py.svg" alt="Python" width="62"></a>
   <a href="https://github.com/wauprianto/IndoDataKit/blob/main/examples/pandas_survey.py"><img src="https://raw.githubusercontent.com/wauprianto/IndoDataKit/4e96f1e695164c24899e476c705a5a9b9dfea560/docs/assets/readme/tool-grid.svg" alt="pandas" width="62"></a>

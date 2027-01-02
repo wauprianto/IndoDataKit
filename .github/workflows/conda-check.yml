@@ -1,0 +1,47 @@
+name: Conda package verification
+on:
+  pull_request:
+    paths:
+      - packaging/conda/**
+      - .github/workflows/conda-check.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Build and test released sdist on Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify the pinned Linux builder
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl --fail --location --proto '=https' --proto-redir '=https' --retry 3 \
+            'https://github.com/prefix-dev/rattler-build/releases/download/v0.82.0/rattler-build-x86_64-unknown-linux-musl' \
+            --output rattler-build
+          echo 'bb190b3d366f064586f18efcaac4c06bed9d1a5b34a413706972e0561f410431  rattler-build' | sha256sum --check
+          chmod +x rattler-build
+          ./rattler-build --version
+      - name: Resolve dependencies, build and test the package
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/rattler-build" build \
+            --recipe packaging/conda/recipes/indodatakit/recipe.yaml \
+            --variant-config packaging/conda/variants.yaml \
+            -c conda-forge --output-dir "$RUNNER_TEMP/out"
+          files=("$RUNNER_TEMP"/out/noarch/indodatakit-*.conda)
+          test "${#files[@]}" -eq 1
+          sha256sum "${files[0]}"
+          "$RUNNER_TEMP/rattler-build" test --package-file "${files[0]}" -c conda-forge
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: indodatakit-conda-local-check
+          path: ${{ runner.temp }}/out/noarch/indodatakit-*.conda
+          retention-days: 7
+          if-no-files-found: error
