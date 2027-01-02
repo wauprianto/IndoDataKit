@@ -1,3 +1,5 @@
+# IndoDataKit
+
 <p align="center">
   <a href="https://github.com/sponsors/wauprianto"><img src="https://raw.githubusercontent.com/wauprianto/IndoDataKit/4e96f1e695164c24899e476c705a5a9b9dfea560/docs/assets/readme/sponsor.svg" width="228" alt="Sponsor @wauprianto on GitHub Sponsors"></a>
 </p>
@@ -22,7 +24,7 @@
 
 ## Interactive demo
 
-> [**Open the regional code demo in Colab**](https://colab.research.google.com/github/wauprianto/IndoDataKit/blob/4e96f1e695164c24899e476c705a5a9b9dfea560/examples/region-demo.ipynb) or [download the bilingual notebook](https://github.com/wauprianto/IndoDataKit/blob/4e96f1e695164c24899e476c705a5a9b9dfea560/examples/region-demo.ipynb) for Jupyter. Run the cells in order. Try BPS `3171` and then `3273`.
+> [**Open the regional code demo in Colab**](https://colab.research.google.com/github/wauprianto/IndoDataKit/blob/31a4d8c13b5d65a67a1c0be64c3149697ebdcb44/examples/region-demo.ipynb) or [download the bilingual notebook](https://github.com/wauprianto/IndoDataKit/blob/31a4d8c13b5d65a67a1c0be64c3149697ebdcb44/examples/region-demo.ipynb) for Jupyter. Run the cells in order. Try BPS `3171` and then `3273`.
 >
 > The first code needs a different value on a Kemendagri map. South Jakarta becomes `3174`. The second code stays `3273` for Bandung City. The example uses bundled public data and needs no BPS key.
 

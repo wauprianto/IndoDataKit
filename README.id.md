@@ -1,3 +1,5 @@
+# IndoDataKit
+
 <p align="center">
   <a href="https://github.com/sponsors/wauprianto"><img src="docs/assets/readme/sponsor.svg" width="228" alt="Sponsor @wauprianto on GitHub Sponsors"></a>
 </p>
@@ -22,7 +24,7 @@
 
 ## Demo interaktif
 
-> [**Buka demo kode wilayah di Colab**](https://colab.research.google.com/github/wauprianto/IndoDataKit/blob/4e96f1e695164c24899e476c705a5a9b9dfea560/examples/region-demo.ipynb) atau [unduh notebook dua bahasa](examples/region-demo.ipynb) untuk Jupyter. Jalankan sel secara berurutan. Coba kode BPS `3171`, lalu ganti dengan `3273`.
+> [**Buka demo kode wilayah di Colab**](https://colab.research.google.com/github/wauprianto/IndoDataKit/blob/31a4d8c13b5d65a67a1c0be64c3149697ebdcb44/examples/region-demo.ipynb) atau [unduh notebook dua bahasa](examples/region-demo.ipynb) untuk Jupyter. Jalankan sel secara berurutan. Coba kode BPS `3171`, lalu ganti dengan `3273`.
 >
 > Pada peta Kemendagri, kode Jakarta Selatan berubah menjadi `3174`, sedangkan kode Kota Bandung tetap `3273`. Contoh ini memakai data publik bawaan tanpa kunci API BPS.
 
