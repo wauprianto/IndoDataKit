@@ -2,7 +2,7 @@
 
 IndoDataKit 1.1.0 menyiapkan masukan untuk tujuh metode StatCore secara luring pada Python 3.10+. Penyiapan tidak memerlukan StatCore dan tidak memilih metode secara otomatis. Untuk menjalankan analisis, gunakan lingkungan Python 3.11+ terpisah dengan `python -m pip install "indodatakit==1.1.0" "statcore-labs==1.2.0"`.
 
-[CI rilis](https://github.com/wauprianto/IndoDataKit/actions/runs/53108255302) menguji StatCore 1.1.2 dan 1.2.0 secara terpisah. [CI saat ini](../.github/workflows/ci.yml) menambahkan 1.2.1 setelah rilis. [Pengujian integrasi](../tests/test_v03_research.py) memeriksa ketujuh bentuk masukan, termasuk membandingkan kedua batas interval kepercayaan 95% untuk rata-rata dengan SciPy. Pertahankan `statcore_tested_version` pada `1.2.0` di manifest rilis 1.1.0. Baca `provenance.sdk` pada hasil untuk mengetahui versi mesin yang menjalankan analisis.
+[CI rilis](https://github.com/wauprianto/IndoDataKit/actions/runs/53108255302) menguji StatCore 1.1.2 dan 1.2.0 secara terpisah. [CI saat ini](../.github/workflows/ci.yml) menguji 1.2.1 dan 1.2.3 setelah rilis serta memastikan setiap permintaan dapat dibuat ulang dari CSV dan manifest asli. [Pengujian integrasi](../tests/test_v03_research.py) memeriksa ketujuh bentuk masukan, termasuk membandingkan kedua batas interval kepercayaan 95% untuk rata-rata dengan SciPy. Pertahankan `statcore_tested_version` pada `1.2.0` di manifest rilis 1.1.0. Baca `provenance.sdk` pada hasil untuk mengetahui versi mesin yang menjalankan analisis.
 
 | Metode | Kolom | Desain data |
 | --- | --- | --- |
