@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Please cite this archived release if you used IndoDataKit 1.1.0."
+type: software
+title: "IndoDataKit: Indonesian data cleaning, regional code mapping and research preparation"
+authors:
+  - family-names: Wau
+    given-names: Prianto Sanema
+version: "1.1.0"
+date-released: "2027-01-01"
+doi: "10.5281/zenodo.25890532"
+repository-code: "https://github.com/wauprianto/IndoDataKit"
+commit: "a9ad6d01bf12e7d9b5a7dd698a67fb1541d7d21e"
+url: "https://zenodo.org/records/25890532"
+license: MIT

@@ -16,6 +16,7 @@
 <p align="center">
   <a href="https://github.com/wauprianto/IndoDataKit/actions/workflows/ci.yml"><img src="https://github.com/wauprianto/IndoDataKit/actions/workflows/ci.yml/badge.svg?branch=main" alt="GitHub Actions · main" height="20"></a>
   <a href="https://github.com/wauprianto/IndoDataKit/releases/tag/v1.1.0"><img src="https://raw.githubusercontent.com/wauprianto/IndoDataKit/4e96f1e695164c24899e476c705a5a9b9dfea560/docs/assets/readme/tag-release.svg" alt="Release v1.1.0" height="20"></a>
+  <a href="https://doi.org/10.5281/zenodo.25890532"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25890532.svg" alt="Zenodo DOI 10.5281/zenodo.25890532" height="20"></a>
   <a href="https://pypi.org/project/indodatakit/"><img src="https://raw.githubusercontent.com/wauprianto/IndoDataKit/4e96f1e695164c24899e476c705a5a9b9dfea560/docs/assets/readme/tag-python.svg" alt="Python 3.10+" height="20"></a>
   <a href="https://github.com/wauprianto/IndoDataKit/blob/main/LICENSE"><img src="https://raw.githubusercontent.com/wauprianto/IndoDataKit/4e96f1e695164c24899e476c705a5a9b9dfea560/docs/assets/readme/tag-license.svg" alt="License MIT" height="20"></a>
 </p>
@@ -154,6 +155,10 @@ West Java has 27 regencies/cities in this snapshot, with a median of 26 district
 | Review an upgrade | [Compatibility](https://github.com/wauprianto/IndoDataKit/blob/main/docs/compatibility.md) · [Changelog](https://github.com/wauprianto/IndoDataKit/blob/main/CHANGELOG.md) · [PyPI release run](https://github.com/wauprianto/IndoDataKit/actions/runs/53115869482) |
 
 The [protected BPS check on 1 January 2027](https://github.com/wauprianto/IndoDataKit/actions/runs/53109902176) verified 34 domain IDs, 10 period IDs and 70 numeric observations on the 1.1.0 commit. Its scope was one run. Catalogs, quotas and service availability can change.
+
+## Cite IndoDataKit
+
+If you used **1.1.0**, cite [the archived release](https://doi.org/10.5281/zenodo.25890532). For regional analyses, identify the regional snapshot and reference period too. See [citation metadata](https://github.com/wauprianto/IndoDataKit/blob/main/CITATION.cff), [archive verification](https://github.com/wauprianto/IndoDataKit/blob/main/docs/zenodo.md) and [data sources](https://github.com/wauprianto/IndoDataKit/blob/main/DATA_SOURCES.md).
 
 ## Development roadmap
 
