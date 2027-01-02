@@ -1,0 +1,37 @@
+{
+  "name": "@wauprianto/indodatakit",
+  "version": "0.1.0-alpha.1",
+  "private": true,
+  "description": "Offline Indonesian text, date, rupiah and region utilities",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wauprianto/IndoDataKit.git",
+    "directory": "packages/javascript"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js"
+    }
+  },
+  "types": "./index.d.ts",
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "dist/regions.js",
+    "dist/licenses/*.txt",
+    "dist/LICENSE",
+    "NOTICE.md"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "prepack": "npm run build",
+    "test": "npm run build && node --test test/sdk.test.mjs"
+  }
+}

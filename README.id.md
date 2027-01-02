@@ -57,6 +57,8 @@
 - **Memeriksa berkas CSV.** [Contoh survei sintetis](#audit-survei-sebelum-mengekspor-data) memuat tiga sel tidak valid dan satu persentase kosong. Periksa keduanya secara terpisah sebelum mengganti nilai.
 - **Membandingkan wilayah.** [Hitung jumlah kecamatan per kabupaten/kota](#analisis-dengan-statcore) dari data publik bawaan. Mediannya **26** di Jawa Barat dan **17** di Jawa Tengah. Hasil ini menggambarkan susunan wilayah pada periode acuan.
 
+[Kandidat SDK JavaScript dan TypeScript](https://github.com/wauprianto/IndoDataKit/tree/main/packages/javascript) dapat dibangun dari kode sumber dan belum terbit di npm.
+
 ## Instalasi 1.1.0
 
 [PyPI](https://pypi.org/project/indodatakit/1.1.0/) · [Rilis GitHub](https://github.com/wauprianto/IndoDataKit/releases/tag/v1.1.0) · [Catatan rilis dan pengujian](docs/releases/1.1.0.md)
